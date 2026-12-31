@@ -249,7 +249,7 @@
             <div class="flex-1 hud-glass rounded-xl px-3 py-1.5 shadow-lg">
                 <div class="flex items-center justify-between text-[11px] font-extrabold tracking-wide mb-1">
                     <span class="text-sky-300">YOU <span class="text-[10px] font-semibold text-slate-400 hidden sm:inline">(BLUE)</span></span>
-                    <span id="player-hp-text" class="font-mono text-white">200</span>
+                    <span id="player-hp-text" class="font-mono text-white">100</span>
                 </div>
                 <div class="relative h-2.5 sm:h-3 rounded-full bg-slate-900/90 border border-slate-700/80 overflow-hidden">
                     <div id="player-hp-trail" class="hp-trail absolute inset-y-0 right-0 bg-amber-300/80" style="width: 100%"></div>
@@ -257,8 +257,10 @@
                 </div>
                 <div class="flex items-center gap-2 mt-1">
                     <div class="relative flex-1 h-1.5 rounded-full bg-slate-900/90 border border-slate-700/70 overflow-hidden">
+                        <div id="player-stm-cap" class="absolute inset-y-0 left-0 bg-rose-950/90 border-r border-rose-500/60" style="width: 0%"></div>
                         <div id="player-stm-fill" class="hp-fill absolute inset-y-0 right-0 bg-emerald-400" style="width: 100%"></div>
                     </div>
+                    <span id="player-stm-stage" class="font-mono text-[8px] font-extrabold tracking-wide text-emerald-300 w-10 text-right">RESTED</span>
                     <span id="player-stm-text" class="font-mono text-[9px] font-bold text-emerald-300 w-6 text-right">100</span>
                 </div>
                 <div id="player-injuries" class="flex flex-wrap gap-1 mt-1 min-h-[14px] text-[9px] font-bold tracking-wide text-slate-400">
@@ -281,7 +283,7 @@
             <!-- Opponent Health & Stamina -->
             <div class="flex-1 hud-glass rounded-xl px-3 py-1.5 shadow-lg">
                 <div class="flex items-center justify-between text-[11px] font-extrabold tracking-wide mb-1">
-                    <span id="opp-hp-text" class="font-mono text-white">200</span>
+                    <span id="opp-hp-text" class="font-mono text-white">100</span>
                     <span class="text-rose-400"><span class="text-[10px] font-semibold text-slate-400 hidden sm:inline">(RED) </span>OPPONENT</span>
                 </div>
                 <div class="relative h-2.5 sm:h-3 rounded-full bg-slate-900/90 border border-slate-700/80 overflow-hidden">
@@ -290,7 +292,9 @@
                 </div>
                 <div class="flex items-center gap-2 mt-1">
                     <span id="opp-stm-text" class="font-mono text-[9px] font-bold text-emerald-300 w-6 text-left">100</span>
+                    <span id="opp-stm-stage" class="font-mono text-[8px] font-extrabold tracking-wide text-emerald-300 w-10 text-left">RESTED</span>
                     <div class="relative flex-1 h-1.5 rounded-full bg-slate-900/90 border border-slate-700/70 overflow-hidden">
+                        <div id="opp-stm-cap" class="absolute inset-y-0 right-0 bg-rose-950/90 border-l border-rose-500/60" style="width: 0%"></div>
                         <div id="opp-stm-fill" class="hp-fill absolute inset-y-0 left-0 bg-emerald-400" style="width: 100%"></div>
                     </div>
                 </div>
@@ -2118,29 +2122,30 @@
             opponent.root.rotation.y = Math.PI;
             scene.add(opponent.root);
 
-            // 10-Punch Configuration Table (with base damage & stamina costs)
+            // 10-Punch Configuration Table (with base damage & reduced stamina costs)
             const PUNCH_CONFIG = {
-                jab:           { hand: 'left',  extDur: 0.125, holdDur: 0.040, retDur: 0.150, heavy: false, recoilX:  0.85, recoilZ:  0.10, damage:  6, staminaCost:  1.8, label: 'JAB' },
-                cross:         { hand: 'right', extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  1.45, recoilZ: -0.25, damage: 12, staminaCost:  3.0, label: 'RIGHT CROSS' },
-                leftHook:      { hand: 'left',  extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  0.45, recoilZ:  1.55, damage: 14, staminaCost:  3.4, label: 'LEFT HOOK' },
-                rightHook:     { hand: 'right', extDur: 0.165, holdDur: 0.055, retDur: 0.195, heavy: true,  recoilX:  0.45, recoilZ: -1.55, damage: 15, staminaCost:  3.6, label: 'RIGHT HOOK' },
-                leftUpper:     { hand: 'left',  extDur: 0.150, holdDur: 0.048, retDur: 0.175, heavy: true,  recoilX:  1.30, recoilZ:  0.30, damage: 14, staminaCost:  3.4, label: 'LEFT UPPERCUT' },
-                rightUpper:    { hand: 'right', extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  1.40, recoilZ: -0.30, damage: 16, staminaCost:  3.8, label: 'RIGHT UPPERCUT' },
-                bodyJab:       { hand: 'left',  extDur: 0.135, holdDur: 0.042, retDur: 0.160, heavy: false, recoilX:  0.70, recoilZ:  0.08, damage:  5, staminaCost:  2.0, label: 'BODY JAB' },
-                bodyCross:     { hand: 'right', extDur: 0.165, holdDur: 0.050, retDur: 0.195, heavy: true,  recoilX:  1.25, recoilZ: -0.15, damage: 10, staminaCost:  3.2, label: 'BODY CROSS' },
-                bodyLeftHook:  { hand: 'left',  extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  0.40, recoilZ:  1.35, damage: 13, staminaCost:  3.6, label: 'LIVER HOOK' },
-                bodyRightHook: { hand: 'right', extDur: 0.170, holdDur: 0.052, retDur: 0.195, heavy: true,  recoilX:  0.40, recoilZ: -1.35, damage: 11, staminaCost:  3.4, label: 'BODY RIGHT HOOK' }
+                jab:           { hand: 'left',  extDur: 0.125, holdDur: 0.040, retDur: 0.150, heavy: false, recoilX:  0.85, recoilZ:  0.10, damage:  6, staminaCost:  1.5, label: 'JAB' },
+                cross:         { hand: 'right', extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  1.45, recoilZ: -0.25, damage: 12, staminaCost:  2.4, label: 'RIGHT CROSS' },
+                leftHook:      { hand: 'left',  extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  0.45, recoilZ:  1.55, damage: 14, staminaCost:  2.7, label: 'LEFT HOOK' },
+                rightHook:     { hand: 'right', extDur: 0.165, holdDur: 0.055, retDur: 0.195, heavy: true,  recoilX:  0.45, recoilZ: -1.55, damage: 15, staminaCost:  2.8, label: 'RIGHT HOOK' },
+                leftUpper:     { hand: 'left',  extDur: 0.150, holdDur: 0.048, retDur: 0.175, heavy: true,  recoilX:  1.30, recoilZ:  0.30, damage: 14, staminaCost:  2.8, label: 'LEFT UPPERCUT' },
+                rightUpper:    { hand: 'right', extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  1.40, recoilZ: -0.30, damage: 16, staminaCost:  3.0, label: 'RIGHT UPPERCUT' },
+                bodyJab:       { hand: 'left',  extDur: 0.135, holdDur: 0.042, retDur: 0.160, heavy: false, recoilX:  0.70, recoilZ:  0.08, damage:  5, staminaCost:  1.6, label: 'BODY JAB' },
+                bodyCross:     { hand: 'right', extDur: 0.165, holdDur: 0.050, retDur: 0.195, heavy: true,  recoilX:  1.25, recoilZ: -0.15, damage: 10, staminaCost:  2.6, label: 'BODY CROSS' },
+                bodyLeftHook:  { hand: 'left',  extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  0.40, recoilZ:  1.35, damage: 13, staminaCost:  2.8, label: 'LIVER HOOK' },
+                bodyRightHook: { hand: 'right', extDur: 0.170, holdDur: 0.052, retDur: 0.195, heavy: true,  recoilX:  0.40, recoilZ: -1.35, damage: 11, staminaCost:  2.7, label: 'BODY RIGHT HOOK' }
             };
 
-            const MAX_HP = 200;
+            const MAX_HP = 100;
             const MAX_KNOCKDOWNS = 3;
             const MAX_STAMINA = 100;
-            const STEP_STAMINA_COST = 0.6;
-            const GLIDE_STAMINA_RATE = 0.6;
-            const LEAP_FWD_STAMINA_COST = 3.5;
-            const LEAP_ANGLE_STAMINA_COST = 4.0;
-            const SLIP_STAMINA_COST = 0.5;
-            const LEVEL_STAMINA_COST = 0.4;
+            const MIN_MAX_STAMINA = 45;
+            const STEP_STAMINA_COST = 0.4;
+            const GLIDE_STAMINA_RATE = 0.0; // Recover while gliding/moving smoothly!
+            const LEAP_FWD_STAMINA_COST = 2.8;
+            const LEAP_ANGLE_STAMINA_COST = 3.2;
+            const SLIP_STAMINA_COST = 0.4;
+            const LEVEL_STAMINA_COST = 0.3;
 
             // Shortest-arc angle helpers for independent delayed fighter facing
             function shortestAngleDelta(from, to) {
@@ -2154,11 +2159,19 @@
             }
 
             const BODY_STAMINA_DRAIN = {
-                liver_ribs: 11,
-                solar_plexus: 9,
+                liver_ribs: 6,        // instant sting + Liver DoT chunks & delayed KD chance!
+                solar_plexus: 18,     // big instant chunk drained
                 lead_ribs: 5,
                 upper_chest: 3,
                 upper_back: 3
+            };
+
+            const BODY_MAX_STAMINA_LOSS = {
+                solar_plexus: 1.6,
+                liver_ribs: 1.3,
+                lead_ribs: 0.9,
+                upper_chest: 0.6,
+                upper_back: 0.6
             };
 
             const ZONE_DAMAGE_MULT = {
@@ -2234,14 +2247,22 @@
             function makeStaminaState() {
                 return {
                     value: MAX_STAMINA,
+                    max: MAX_STAMINA,
                     timeSincePunch: 99,
                     pauseTimer: 99,
                     comboCount: 0,
+                    chainMult: 1.0,
                     lastPunch: null,
                     samePunchStreak: 0,
                     lastHand: null,
                     sameHandStreak: 0,
                     regenDelay: 0,
+                    exhaustedTimer: 0,
+                    // Liver DoT state (random chunks over randomized duration, rising instant KD chance per tick)
+                    liverDotTimer: 0,
+                    liverDotTickIn: 0,
+                    liverDotTicks: 0,
+                    liverDotPower: 1.0,
                     lastMult: 1.0,
                     lastCost: 0
                 };
@@ -2250,65 +2271,75 @@
             const playerStamina = makeStaminaState();
             const oppStamina = makeStaminaState();
 
-            function getFatigueFactors(staminaVal) {
+            function getStaminaStage(st) {
+                if (st.exhaustedTimer > 0 || st.value < 30) {
+                    return { id: 'exhausted', label: 'EXHAUSTED', short: 'EXH', barColor: 'bg-rose-500', textColor: 'text-rose-400' };
+                }
+                if (st.value <= 70) {
+                    return { id: 'tired', label: 'TIRED', short: 'TIRED', barColor: 'bg-amber-400', textColor: 'text-amber-300' };
+                }
+                return { id: 'rested', label: 'RESTED', short: 'RESTED', barColor: 'bg-emerald-400', textColor: 'text-emerald-300' };
+            }
+
+            function markExhaustedIfLow(st) {
+                if (st.value < 30) {
+                    st.exhaustedTimer = Math.max(st.exhaustedTimer, 4.2);
+                }
+            }
+
+            function getFatigueFactors(staminaOrVal) {
+                const stObj = (typeof staminaOrVal === 'object' && staminaOrVal) ? staminaOrVal : null;
+                const staminaVal = stObj ? stObj.value : staminaOrVal;
+                const isExhausted = stObj ? (stObj.exhaustedTimer > 0 || staminaVal < 30) : (staminaVal < 30);
                 const ratio = THREE.MathUtils.clamp(staminaVal / MAX_STAMINA, 0, 1);
                 const fatigue = ratio >= 0.55 ? 0 : Math.pow((0.55 - ratio) / 0.55, 1.2);
                 const lowRatio = ratio >= 0.30 ? 0 : (0.30 - ratio) / 0.30;
+                const exhBoost = isExhausted ? 0.25 : 0;
                 return {
                     ratio,
                     fatigue,
+                    isExhausted,
                     // Never locks out punching — sluggish speed (up to 3.1x slower) & startup delay below 30% stamina
-                    speedMult: 1 + fatigue * 2.1,
-                    startupDelay: lowRatio * 0.18 + lowRatio * lowRatio * 0.14, // 0s at 30% -> 0.32s at 0%
-                    powerMult: 1 - fatigue * 0.48,
+                    speedMult: 1 + Math.min(2.2, fatigue * 2.1 + exhBoost),
+                    startupDelay: lowRatio * 0.18 + lowRatio * lowRatio * 0.14 + (isExhausted && lowRatio === 0 ? 0.06 : 0),
+                    powerMult: 1 - Math.min(0.50, fatigue * 0.48 + (isExhausted ? 0.08 : 0)),
                     aimScale: 1 - fatigue * 0.55,
                     jitterX: fatigue * 0.085,
                     jitterY: fatigue * 0.065,
-                    label: ratio < 0.25 ? 'GASSED' : ratio < 0.50 ? 'TIRED' : ratio < 0.78 ? 'WORKING' : 'FRESH'
+                    label: isExhausted ? 'EXHAUSTED' : staminaVal <= 70 ? 'TIRED' : 'RESTED'
                 };
             }
 
-            function spendMovementStamina(st, amount, delay = 0.14, actionKey = null, sideKey = null) {
-                if (actionKey) {
-                    applyExertionCost(st, amount, actionKey, sideKey, delay);
+            function spendMovementStamina(st, amount, delay = 0.14, actionKey = null, sideKey = null, chainFactor = 1.0) {
+                if (actionKey && chainFactor > 1.0) {
+                    applyExertionCost(st, amount, actionKey, sideKey, delay, chainFactor);
                     return;
                 }
                 st.value = Math.max(0, st.value - amount);
+                markExhaustedIfLow(st);
                 st.regenDelay = Math.max(st.regenDelay, delay);
             }
 
-            // Escalating, compounding stamina drain across consecutive punches & similar movements
-            function applyExertionCost(st, baseCost, actionKey, sideKey, regenDelay = 0.30) {
-                // 1. Continuous exertion chain without a break (compounding curve)
-                if (st.pauseTimer < 0.85) st.comboCount += 1;
-                else st.comboCount = 1;
-                const e = st.comboCount - 1;
-                const exertionMult = Math.min(5.0, 1 + 0.08 * e + 0.014 * e * e);
-
-                // 2. Repeating the exact same punch or movement escalates slightly faster
-                const isSameAction = st.lastPunch === actionKey && st.timeSincePunch < 2.1;
-                if (isSameAction) st.samePunchStreak += 1;
-                else st.samePunchStreak = 1;
-                const r = st.samePunchStreak - 1;
-                const sameActionMult = Math.min(3.4, 1 + 0.16 * r + 0.020 * r * r);
-
-                // 3. Different actions from the same side (same arm / same direction) also escalate
-                const isSameSide = Boolean(sideKey) && st.lastHand === sideKey && st.timeSincePunch < 1.8;
-                if (isSameSide) st.sameHandStreak += 1;
-                else st.sameHandStreak = sideKey ? 1 : 0;
-                const s = Math.max(0, st.sameHandStreak - 1);
-                const sameSideMult = isSameAction ? 1.0 : Math.min(2.6, 1 + 0.09 * s + 0.010 * s * s);
-
-                const totalMult = exertionMult * sameActionMult * sameSideMult;
-                const cost = baseCost * totalMult;
+            // Exact compounding succession multiplier: 1.2x per quick punch/dash/pivot, 1.1x per jab
+            // Resets to 1.0x after a short pause (0.95s) with no dramatic movement or punch.
+            function applyExertionCost(st, baseCost, actionKey, sideKey, regenDelay = 0.24, chainFactor = 1.2) {
+                if (st.pauseTimer >= 0.95) {
+                    st.comboCount = 0;
+                    st.chainMult = 1.0;
+                }
+                const appliedMult = st.chainMult;
+                const cost = baseCost * appliedMult;
 
                 st.value = Math.max(0, st.value - cost);
+                markExhaustedIfLow(st);
+                st.comboCount += 1;
+                st.chainMult = Math.min(6.0, st.chainMult * chainFactor);
                 st.lastPunch = actionKey;
                 st.lastHand = sideKey || null;
                 st.timeSincePunch = 0;
                 st.pauseTimer = 0;
                 st.regenDelay = Math.max(st.regenDelay, regenDelay);
-                st.lastMult = totalMult;
+                st.lastMult = appliedMult;
                 st.lastCost = cost;
                 return cost;
             }
@@ -2316,17 +2347,22 @@
             function applyPunchStaminaCost(st, punchKey) {
                 const cfg = PUNCH_CONFIG[punchKey];
                 if (!cfg) return 1.0;
-                return applyExertionCost(st, cfg.staminaCost, punchKey, cfg.hand, 0.30);
+                const isJab = punchKey === 'jab' || punchKey === 'bodyJab';
+                return applyExertionCost(st, cfg.staminaCost, punchKey, cfg.hand, 0.24, isJab ? 1.1 : 1.2);
             }
 
-            function tickStaminaRegen(st, isPunching, isStepping, isShelling, isLevelChanged, dt, injuries = null) {
+            function tickStaminaRegen(st, isPunching, isMoving, isDashingOrPivot, isShelling, isLevelChanged, dt, injuries = null) {
                 st.timeSincePunch += dt;
-                if (isPunching) {
+                if (st.exhaustedTimer > 0) {
+                    st.exhaustedTimer = Math.max(0, st.exhaustedTimer - dt);
+                }
+                if (isPunching || isDashingOrPivot) {
                     st.pauseTimer = 0;
                 } else {
                     st.pauseTimer += dt;
-                    if (st.pauseTimer >= 0.85) {
+                    if (st.pauseTimer >= 0.95) {
                         st.comboCount = 0;
+                        st.chainMult = 1.0;
                         st.lastMult = 1.0;
                     }
                 }
@@ -2338,21 +2374,23 @@
                     st.sameHandStreak = 0;
                     st.lastHand = null;
                 }
-                if (isPunching) return;
+                if (isPunching || isDashingOrPivot) return;
                 if (st.regenDelay > 0) {
                     st.regenDelay = Math.max(0, st.regenDelay - dt);
                     return;
                 }
-                let regenRate = 19.0;
-                if (isStepping) regenRate *= 0.80;
-                if (isShelling) regenRate *= 0.82;
-                if (isLevelChanged) regenRate *= 0.90;
+                // Recovers smoothly even while moving (only slightly slower than standing still!)
+                let regenRate = 20.5;
+                if (isMoving) regenRate *= 0.82;
+                if (isShelling) regenRate *= 0.86;
+                if (isLevelChanged) regenRate *= 0.92;
+                if (st.exhaustedTimer > 0) regenRate *= 0.42; // Exhausted recovery penalty!
                 if (injuries) {
-                    if (getInjuryStage(injuries, 'ribs') === 2) regenRate *= 0.78;
+                    if (getInjuryStage(injuries, 'ribs') === 2) regenRate *= 0.80;
                     else if (getInjuryStage(injuries, 'ribs') === 1) regenRate *= 0.90;
                     if (getInjuryStage(injuries, 'body') === 2) regenRate *= 0.85;
                 }
-                st.value = Math.min(MAX_STAMINA, st.value + regenRate * dt);
+                st.value = Math.min(st.max, st.value + regenRate * dt);
             }
 
             const matchState = {
@@ -2739,11 +2777,15 @@
             const playerHpFillEl = document.getElementById('player-hp-fill');
             const playerHpTrailEl = document.getElementById('player-hp-trail');
             const playerStmFillEl = document.getElementById('player-stm-fill');
+            const playerStmCapEl = document.getElementById('player-stm-cap');
+            const playerStmStageEl = document.getElementById('player-stm-stage');
             const playerStmTextEl = document.getElementById('player-stm-text');
             const oppHpTextEl = document.getElementById('opp-hp-text');
             const oppHpFillEl = document.getElementById('opp-hp-fill');
             const oppHpTrailEl = document.getElementById('opp-hp-trail');
             const oppStmFillEl = document.getElementById('opp-stm-fill');
+            const oppStmCapEl = document.getElementById('opp-stm-cap');
+            const oppStmStageEl = document.getElementById('opp-stm-stage');
             const oppStmTextEl = document.getElementById('opp-stm-text');
             const playerInjuriesEl = document.getElementById('player-injuries');
             const oppInjuriesEl = document.getElementById('opp-injuries');
@@ -2915,11 +2957,17 @@
                 if (target === 'player') {
                     matchState.playerHp = hpRestore;
                     matchState.playerHpRegenDelay = 2.0;
-                    playerStamina.value = Math.max(playerStamina.value, stmRestore);
+                    playerStamina.liverDotTimer = 0;
+                    playerStamina.liverDotTicks = 0;
+                    playerStamina.exhaustedTimer = Math.min(playerStamina.exhaustedTimer, 1.5);
+                    playerStamina.value = Math.min(playerStamina.max, Math.max(playerStamina.value, stmRestore));
                 } else {
                     matchState.oppHp = hpRestore;
                     matchState.oppHpRegenDelay = 2.0;
-                    oppStamina.value = Math.max(oppStamina.value, stmRestore);
+                    oppStamina.liverDotTimer = 0;
+                    oppStamina.liverDotTicks = 0;
+                    oppStamina.exhaustedTimer = Math.min(oppStamina.exhaustedTimer, 1.5);
+                    oppStamina.value = Math.min(oppStamina.max, Math.max(oppStamina.value, stmRestore));
                 }
                 knockdown.active = false;
                 knockdown.target = null;
@@ -2978,29 +3026,39 @@
 
             function updateStaminaHUD() {
                 const isGuest = netMode === 'guest';
-                const leftStm = isGuest ? oppStamina.value : playerStamina.value;
-                const rightStm = isGuest ? playerStamina.value : oppStamina.value;
-                const pPct = THREE.MathUtils.clamp((leftStm / MAX_STAMINA) * 100, 0, 100);
-                const oPct = THREE.MathUtils.clamp((rightStm / MAX_STAMINA) * 100, 0, 100);
-                const pBarColor = pPct < 25 ? 'bg-orange-500' : pPct < 50 ? 'bg-amber-400' : 'bg-emerald-400';
-                const oBarColor = oPct < 25 ? 'bg-orange-500' : oPct < 50 ? 'bg-amber-400' : 'bg-emerald-400';
-                const pTextColor = pPct < 25 ? 'text-orange-400' : pPct < 50 ? 'text-amber-300' : 'text-emerald-300';
-                const oTextColor = oPct < 25 ? 'text-orange-400' : oPct < 50 ? 'text-amber-300' : 'text-emerald-300';
+                const leftObj = isGuest ? oppStamina : playerStamina;
+                const rightObj = isGuest ? playerStamina : oppStamina;
+                const leftStg = getStaminaStage(leftObj);
+                const rightStg = getStaminaStage(rightObj);
+                const pPct = THREE.MathUtils.clamp((leftObj.value / MAX_STAMINA) * 100, 0, 100);
+                const oPct = THREE.MathUtils.clamp((rightObj.value / MAX_STAMINA) * 100, 0, 100);
+                const pLostCap = THREE.MathUtils.clamp(((MAX_STAMINA - leftObj.max) / MAX_STAMINA) * 100, 0, 100);
+                const oLostCap = THREE.MathUtils.clamp(((MAX_STAMINA - rightObj.max) / MAX_STAMINA) * 100, 0, 100);
                 if (playerStmFillEl) {
                     playerStmFillEl.style.width = `${pPct}%`;
-                    playerStmFillEl.className = `hp-fill absolute inset-y-0 right-0 ${pBarColor}`;
+                    playerStmFillEl.className = `hp-fill absolute inset-y-0 right-0 ${leftStg.barColor}`;
+                }
+                if (playerStmCapEl) playerStmCapEl.style.width = `${pLostCap}%`;
+                if (playerStmStageEl) {
+                    playerStmStageEl.textContent = leftObj.liverDotTimer > 0 ? 'LIVER!' : leftStg.short;
+                    playerStmStageEl.className = `font-mono text-[8px] font-extrabold tracking-wide w-10 text-right ${leftObj.liverDotTimer > 0 ? 'text-purple-300 animate-pulse' : leftStg.textColor}`;
                 }
                 if (playerStmTextEl) {
-                    playerStmTextEl.textContent = String(Math.round(leftStm));
-                    playerStmTextEl.className = `font-mono text-[9px] font-bold w-6 text-right ${pTextColor}`;
+                    playerStmTextEl.textContent = String(Math.round(leftObj.value));
+                    playerStmTextEl.className = `font-mono text-[9px] font-bold w-6 text-right ${leftStg.textColor}`;
                 }
                 if (oppStmFillEl) {
                     oppStmFillEl.style.width = `${oPct}%`;
-                    oppStmFillEl.className = `hp-fill absolute inset-y-0 left-0 ${oBarColor}`;
+                    oppStmFillEl.className = `hp-fill absolute inset-y-0 left-0 ${rightStg.barColor}`;
+                }
+                if (oppStmCapEl) oppStmCapEl.style.width = `${oLostCap}%`;
+                if (oppStmStageEl) {
+                    oppStmStageEl.textContent = rightObj.liverDotTimer > 0 ? 'LIVER!' : rightStg.short;
+                    oppStmStageEl.className = `font-mono text-[8px] font-extrabold tracking-wide w-10 text-left ${rightObj.liverDotTimer > 0 ? 'text-purple-300 animate-pulse' : rightStg.textColor}`;
                 }
                 if (oppStmTextEl) {
-                    oppStmTextEl.textContent = String(Math.round(rightStm));
-                    oppStmTextEl.className = `font-mono text-[9px] font-bold w-6 text-left ${oTextColor}`;
+                    oppStmTextEl.textContent = String(Math.round(rightObj.value));
+                    oppStmTextEl.className = `font-mono text-[9px] font-bold w-6 text-left ${rightStg.textColor}`;
                 }
             }
 
@@ -3246,7 +3304,7 @@
                 if (!cfg) return;
 
                 // Evaluate fatigue BEFORE deducting this punch's cost so tired punches progressively slow/delay/weaken/drift
-                const fatigueInfo = staminaState ? getFatigueFactors(staminaState.value) : { speedMult: 1.0, startupDelay: 0, powerMult: 1.0, aimScale: 1.0, jitterX: 0, jitterY: 0 };
+                const fatigueInfo = staminaState ? getFatigueFactors(staminaState) : { speedMult: 1.0, startupDelay: 0, powerMult: 1.0, aimScale: 1.0, jitterX: 0, jitterY: 0 };
                 if (staminaState) {
                     applyPunchStaminaCost(staminaState, punchKey);
                 }
@@ -3548,7 +3606,7 @@
                         return;
                     }
                     playerLeap.targetPos.copy(target);
-                    spendMovementStamina(playerStamina, LEAP_FWD_STAMINA_COST, 0.34, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left');
+                    spendMovementStamina(playerStamina, LEAP_FWD_STAMINA_COST, 0.24, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left', 1.2);
                     footwork.stateLabel = kind === 'fwd' ? 'LEAP IN' : 'LEAP OUT';
                 } else {
                     // Lateral explosive leap to cut an angle around the opponent
@@ -3571,7 +3629,7 @@
                     );
                     const angleSign = testDelta.dot(desiredDir) >= 0 ? 1 : -1;
                     playerLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(52);
-                    spendMovementStamina(playerStamina, LEAP_ANGLE_STAMINA_COST, 0.38, `leap_${kind}`, kind);
+                    spendMovementStamina(playerStamina, LEAP_ANGLE_STAMINA_COST, 0.26, `leap_${kind}`, kind, 1.2);
                     footwork.stateLabel = kind === 'left' ? 'ANGLE LEFT' : 'ANGLE RIGHT';
                 }
 
@@ -3742,7 +3800,7 @@
                         return;
                     }
                     oppLeap.targetPos.copy(target);
-                    spendMovementStamina(oppStamina, LEAP_FWD_STAMINA_COST, 0.34, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left');
+                    spendMovementStamina(oppStamina, LEAP_FWD_STAMINA_COST, 0.24, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left', 1.2);
                 } else {
                     oppLeap.duration = 0.27;
                     oppLeap.pushFoot = kind === 'left' ? 'right' : 'left';
@@ -3761,7 +3819,7 @@
                     );
                     const angleSign = testDelta.dot(desiredDir) >= 0 ? 1 : -1;
                     oppLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(52);
-                    spendMovementStamina(oppStamina, LEAP_ANGLE_STAMINA_COST, 0.38, `leap_${kind}`, kind);
+                    spendMovementStamina(oppStamina, LEAP_ANGLE_STAMINA_COST, 0.26, `leap_${kind}`, kind, 1.2);
                     footwork.turnDelay = 0; // opponent took an angle on host!
                 }
                 audio.playWhoosh(false);
@@ -3813,6 +3871,12 @@
                         matchState.oppHp = safeNum(msg.o.hp, matchState.oppHp);
                         playerStamina.value = safeNum(msg.p.stm, playerStamina.value);
                         oppStamina.value = safeNum(msg.o.stm, oppStamina.value);
+                        if (typeof msg.p.stmMax === 'number') playerStamina.max = safeNum(msg.p.stmMax, playerStamina.max);
+                        if (typeof msg.o.stmMax === 'number') oppStamina.max = safeNum(msg.o.stmMax, oppStamina.max);
+                        if (typeof msg.p.exh === 'number') playerStamina.exhaustedTimer = safeNum(msg.p.exh, 0);
+                        if (typeof msg.o.exh === 'number') oppStamina.exhaustedTimer = safeNum(msg.o.exh, 0);
+                        if (typeof msg.p.ldot === 'number') playerStamina.liverDotTimer = safeNum(msg.p.ldot, 0);
+                        if (typeof msg.o.ldot === 'number') oppStamina.liverDotTimer = safeNum(msg.o.ldot, 0);
                         if (msg.p.inj) Object.assign(playerInjuries, msg.p.inj);
                         if (msg.o.inj) Object.assign(oppInjuries, msg.o.inj);
                         matchState.ko = Boolean(msg.ko);
@@ -4578,7 +4642,7 @@
                             footwork.stepSoundTimer = Math.max(0.24, 0.42 - amp * 0.14);
                         }
 
-                        if (!matchState.ko && (fwdInput !== 0 || sideInput !== 0)) {
+                        if (!matchState.ko && (fwdInput !== 0 || sideInput !== 0) && GLIDE_STAMINA_RATE > 0) {
                             spendMovementStamina(playerStamina, GLIDE_STAMINA_RATE * dt, 0.10);
                         }
 
@@ -4719,7 +4783,7 @@
                             oppFootwork.leftFootOffset.set(lv.x * s1 * 0.055 * amp, Math.max(0, s1) * 0.036 * amp, lv.z * s1 * 0.055 * amp);
                             oppFootwork.rightFootOffset.set(lv.x * s2 * 0.055 * amp, Math.max(0, s2) * 0.036 * amp, lv.z * s2 * 0.055 * amp);
                             oppFootwork.pelvisDip = -Math.abs(Math.sin(oppFootwork.stridePhase)) * 0.012 * amp;
-                            if (!matchState.ko && (gFwd !== 0 || gSide !== 0)) spendMovementStamina(oppStamina, GLIDE_STAMINA_RATE * dt, 0.10);
+                            if (!matchState.ko && (gFwd !== 0 || gSide !== 0) && GLIDE_STAMINA_RATE > 0) spendMovementStamina(oppStamina, GLIDE_STAMINA_RATE * dt, 0.10);
                             oppFootwork.active = true;
                         } else {
                             oppFootwork.vel.set(0, 0, 0);
@@ -4818,10 +4882,10 @@
 
                 if (netMode === 'offline' && !matchState.ko && !knockdown.active && matchState.aiEnabled) {
                     const diff = getAIDiff();
-                    const aiStmFloor = diff.staminaFloor;
-                    const aiLowStamina = oppStamina.value < aiStmFloor;
+                    const aiStmFloor = Math.min(diff.staminaFloor, oppStamina.max * 0.72);
+                    const aiLowStamina = oppStamina.exhaustedTimer > 0 || oppStamina.value < aiStmFloor;
                     const playerLowHp = matchState.playerHp < MAX_HP * (diff.label === 'HARD' ? 0.48 : 0.42);
-                    const playerGassed = playerStamina.value < (diff.label === 'HARD' ? 32 : 28);
+                    const playerGassed = playerStamina.exhaustedTimer > 0 || playerStamina.value < (diff.label === 'HARD' ? 32 : 28);
                     const goForFinish = (playerLowHp || playerGassed) && oppStamina.value > 22;
 
                     // HARD AI: Whiff punish when player misses and enters retract in striking range!
@@ -5173,17 +5237,40 @@
                                 newInjury = applyStructuralDamage(defInjuries, primaryHit.target, cfg, punchPower, velMult);
                             }
 
-                            // Body shots drain defender's stamina (worse with bruised/broken ribs or gut damage)
+                            // Body shots: Solar Plexus takes out a big chunk, Liver triggers randomized DoT (+ rising KD chance),
+                            // and all clean body shots slowly lower Max Stamina (eating out of the green Rested phase first!).
                             let stmDrain = 0;
                             if (primaryHit.target.category === 'BODY') {
-                                const baseDrain = BODY_STAMINA_DRAIN[primaryHit.target.id] ?? 6;
+                                const tBodyId = primaryHit.target.id;
+                                const baseDrain = BODY_STAMINA_DRAIN[tBodyId] ?? 5;
                                 const ribStg = getInjuryStage(defInjuries, 'ribs');
                                 const gutStg = getInjuryStage(defInjuries, 'body');
-                                const injStmMult = 1 + (ribStg === 2 ? 0.5 : ribStg === 1 ? 0.25 : 0) + (gutStg > 0 ? 0.2 : 0);
-                                stmDrain = Math.round(baseDrain * (cfg.heavy ? 1.10 : 0.90) * (0.55 + 0.45 * punchPower) * THREE.MathUtils.clamp(velMult, 0.55, 1.55) * injStmMult);
+                                const injStmMult = 1 + (ribStg === 2 ? 0.48 : ribStg === 1 ? 0.24 : 0) + (gutStg === 2 ? 0.32 : gutStg === 1 ? 0.16 : 0);
+                                const velFactor = THREE.MathUtils.clamp(velMult, 0.55, 1.55);
+                                stmDrain = Math.round(baseDrain * (cfg.heavy ? 1.12 : 0.85) * (0.60 + 0.40 * punchPower) * velFactor * injStmMult);
                                 defStamina.value = Math.max(0, defStamina.value - stmDrain);
-                                const isWindKnock = primaryHit.target.id === 'solar_plexus' || primaryHit.target.id === 'liver_ribs';
-                                defStamina.regenDelay = Math.max(defStamina.regenDelay, isWindKnock ? 1.05 : 0.65);
+                                markExhaustedIfLow(defStamina);
+
+                                // Lower max stamina slowly (worse with accumulated body/rib injuries)
+                                const baseCapLoss = BODY_MAX_STAMINA_LOSS[tBodyId] ?? 0.6;
+                                const capLoss = baseCapLoss * (cfg.heavy ? 1.15 : 0.75) * (0.60 + 0.40 * punchPower) * velFactor * (1 + (ribStg + gutStg) * 0.14);
+                                defStamina.max = Math.max(MIN_MAX_STAMINA, defStamina.max - capLoss);
+                                defStamina.value = Math.min(defStamina.value, defStamina.max);
+
+                                if (tBodyId === 'liver_ribs') {
+                                    // Trigger or refresh randomized Liver DoT stamina drain (2.8–5.2s)
+                                    const dur = 2.8 + Math.random() * 2.4;
+                                    defStamina.liverDotTimer = Math.max(defStamina.liverDotTimer, dur);
+                                    if (defStamina.liverDotTickIn <= 0) {
+                                        defStamina.liverDotTickIn = 0.65 + Math.random() * 0.40;
+                                    }
+                                    defStamina.liverDotPower = Math.max(defStamina.liverDotPower, velFactor * (0.7 + 0.3 * punchPower));
+                                    defStamina.regenDelay = Math.max(defStamina.regenDelay, 0.95);
+                                } else if (tBodyId === 'solar_plexus') {
+                                    defStamina.regenDelay = Math.max(defStamina.regenDelay, 1.20);
+                                } else {
+                                    defStamina.regenDelay = Math.max(defStamina.regenDelay, 0.55);
+                                }
                             }
 
                             // Ultra-rare Instant KO & rare Knockdown checks (both scale higher as defender HP drops, still rare!)
@@ -5225,7 +5312,10 @@
                             if (isAngleShot) setupBonus += 0.04;
                             if (zoneInj === 1) setupBonus += 0.03;
                             else if (zoneInj === 2) setupBonus += 0.07;
-                            if (defStamina.value < 25) setupBonus += 0.03;
+                            const defExhausted = defStamina.exhaustedTimer > 0 || defStamina.value < 30;
+                            const defLowStm = !defExhausted && defStamina.value <= 70;
+                            if (defExhausted) setupBonus += 0.08;
+                            else if (defLowStm && defStamina.value < 50) setupBonus += 0.03;
 
                             const eligibleSpecial = !matchState.ko && !knockdown.active && matchState.getupProtectTimer <= 0
                                 && isClean && cfg.heavy && punchPower >= 0.80 && relClosingSpeed >= 3.2
@@ -5233,19 +5323,20 @@
 
                             if (eligibleSpecial) {
                                 const lowHpFactor = THREE.MathUtils.clamp((0.65 - defHpRatio) / 0.65, 0, 1);
-                                // 1. Ultra-rare Instant KO (0.1% base; rises modestly when hurt/injured/low HP, capped at 14%)
+                                const exhFactor = defExhausted ? 1.38 : 1.0;
+                                // 1. Ultra-rare Instant KO (0.1% base; rises modestly when hurt/injured/exhausted/low HP, capped at 16%)
                                 const koChance = Math.min(
-                                    0.14,
-                                    0.001 + setupBonus * (0.08 + 0.22 * lowHpFactor) + lowHpFactor * lowHpFactor * 0.035 + (defKdCount === 1 ? 0.015 : defKdCount >= 2 ? 0.04 : 0)
+                                    0.16,
+                                    (0.001 + setupBonus * (0.08 + 0.22 * lowHpFactor) + lowHpFactor * lowHpFactor * 0.035 + (defKdCount === 1 ? 0.015 : defKdCount >= 2 ? 0.04 : 0) + (defExhausted ? 0.018 : 0)) * exhFactor
                                 );
                                 if (Math.random() < koChance) {
                                     isFlashKO = true;
                                     koReason = `${shotTag}${cfg.label} to the ${primaryHit.target.label}! (${velRounded.toFixed(1)} m/s)`;
                                 } else {
-                                    // 2. Rare Knockdown (0.8% base; rises more noticeably on setups & low HP, capped at 42%)
+                                    // 2. Rare Knockdown (0.8% base; rises more noticeably on setups, exhaustion & low HP, capped at 46%)
                                     const kdChance = Math.min(
-                                        0.42,
-                                        0.008 + setupBonus * (0.35 + 0.65 * lowHpFactor) + lowHpFactor * 0.09 + (defKdCount === 1 ? 0.04 : defKdCount >= 2 ? 0.08 : 0)
+                                        0.46,
+                                        (0.008 + setupBonus * (0.35 + 0.65 * lowHpFactor) + lowHpFactor * 0.09 + (defKdCount === 1 ? 0.04 : defKdCount >= 2 ? 0.08 : 0) + (defExhausted ? 0.06 : 0)) * exhFactor
                                     );
                                     if (Math.random() < kdChance) {
                                         isKnockdownShot = true;
@@ -5426,25 +5517,68 @@
                 updateKinematicsTracker(playerKinematics, player, dt);
                 updateKinematicsTracker(oppKinematics, opponent, dt);
 
-                // Tick stamina regen & decay streaks for both fighters (injuries slow recovery)
-                tickStaminaRegen(playerStamina, Boolean(punchState.active), footwork.active, defenseState.shell > 0.35, defenseState.levelChange > 0.35, dt, playerInjuries);
-                tickStaminaRegen(oppStamina, Boolean(oppPunchState.active), oppFootwork.active, oppDefenseState.shell > 0.35, oppDefenseState.levelChange > 0.35, dt, oppInjuries);
+                // Tick stamina regen, exhaustion & liver DoT (recovers smoothly while moving if not punching/dashing/pivoting)
+                const pDashPivot = playerLeap.active;
+                const oDashPivot = oppLeap.active;
+                tickStaminaRegen(playerStamina, Boolean(punchState.active), footwork.active && !pDashPivot, pDashPivot, defenseState.shell > 0.35, defenseState.levelChange > 0.35, dt, playerInjuries);
+                tickStaminaRegen(oppStamina, Boolean(oppPunchState.active), oppFootwork.active && !oDashPivot, oDashPivot, oppDefenseState.shell > 0.35, oppDefenseState.levelChange > 0.35, dt, oppInjuries);
+
+                // Tick Liver DoT stamina chunks & rising delayed knockdown chance!
+                function tickLiverDot(st, who, injuries) {
+                    if (matchState.ko || knockdown.active || st.liverDotTimer <= 0) return;
+                    st.liverDotTimer = Math.max(0, st.liverDotTimer - dt);
+                    st.liverDotTickIn -= dt;
+                    if (st.liverDotTickIn <= 0 && st.liverDotTimer >= 0) {
+                        st.liverDotTicks += 1;
+                        st.liverDotTickIn = 0.65 + Math.random() * 0.40;
+                        const ribStg = getInjuryStage(injuries, 'ribs');
+                        const chunk = (3.5 + Math.random() * 5.0) * st.liverDotPower * (1 + ribStg * 0.22);
+                        st.value = Math.max(0, st.value - chunk);
+                        markExhaustedIfLow(st);
+                        const capTrim = 0.45 + Math.random() * 0.45;
+                        st.max = Math.max(MIN_MAX_STAMINA, st.max - capTrim);
+                        st.value = Math.min(st.value, st.max);
+                        st.regenDelay = Math.max(st.regenDelay, 0.55);
+
+                        if (who === 'player') {
+                            flashVignette('rgba(168, 85, 247, 0.30)', 0.18);
+                        }
+                        audio.playImpact('BODY', 0.55);
+                        showHitCallout('LIVER SHOT', 'BODY', `LIVER DOT #${st.liverDotTicks}`, 0, who === 'player', Math.round(chunk), 0);
+
+                        // Small instant KD chance increasing slightly with each tick!
+                        const kdChance = Math.min(0.18, 0.025 + (st.liverDotTicks - 1) * 0.018 + (st.exhaustedTimer > 0 ? 0.02 : 0));
+                        if (matchState.getupProtectTimer <= 0 && Math.random() < kdChance) {
+                            triggerKnockdown(who, `Delayed Liver Shot! (Tick #${st.liverDotTicks})`);
+                            return;
+                        }
+                    }
+                    if (st.liverDotTimer <= 0) {
+                        st.liverDotTicks = 0;
+                        st.liverDotPower = 1.0;
+                    }
+                }
+                tickLiverDot(playerStamina, 'player', playerInjuries);
+                tickLiverDot(oppStamina, 'opponent', oppInjuries);
                 updateStaminaHUD();
 
-                // Slow health regeneration + facial cut bleed ticks (paused during knockdowns)
+                // Health regeneration strictly tied to the 3 Stamina Stages:
+                // Rested (>70, Green) = faster | Tired (30-70, Yellow) = slow | Exhausted (<30 or exhaustedTimer, Red) = NO regen!
                 if (!matchState.ko && !knockdown.active) {
                     let hpChanged = false;
+                    const pStage = getStaminaStage(playerStamina).id;
+                    const oStage = getStaminaStage(oppStamina).id;
                     if (matchState.playerHpRegenDelay > 0) {
                         matchState.playerHpRegenDelay = Math.max(0, matchState.playerHpRegenDelay - dt);
-                    } else if (matchState.playerHp < MAX_HP) {
-                        const pRate = playerStamina.value > 70 ? 2.0 : playerStamina.value < 30 ? 0.5 : 1.2;
+                    } else if (matchState.playerHp < MAX_HP && pStage !== 'exhausted') {
+                        const pRate = pStage === 'rested' ? 1.8 : 0.60;
                         matchState.playerHp = Math.min(MAX_HP, matchState.playerHp + pRate * dt);
                         hpChanged = true;
                     }
                     if (matchState.oppHpRegenDelay > 0) {
                         matchState.oppHpRegenDelay = Math.max(0, matchState.oppHpRegenDelay - dt);
-                    } else if (matchState.oppHp < MAX_HP) {
-                        const oRate = oppStamina.value > 70 ? 2.0 : oppStamina.value < 30 ? 0.5 : 1.2;
+                    } else if (matchState.oppHp < MAX_HP && oStage !== 'exhausted') {
+                        const oRate = oStage === 'rested' ? 1.8 : 0.60;
                         matchState.oppHp = Math.min(MAX_HP, matchState.oppHp + oRate * dt);
                         hpChanged = true;
                     }
@@ -5456,11 +5590,11 @@
                         const pCut = getInjuryStage(playerInjuries, 'face');
                         const oCut = getInjuryStage(oppInjuries, 'face');
                         if (pCut > 0 && matchState.playerHp > 1) {
-                            matchState.playerHp = Math.max(1, matchState.playerHp - (pCut === 2 ? 1.5 : 0.6));
+                            matchState.playerHp = Math.max(1, matchState.playerHp - (pCut === 2 ? 0.9 : 0.4));
                             hpChanged = true;
                         }
                         if (oCut > 0 && matchState.oppHp > 1) {
-                            matchState.oppHp = Math.max(1, matchState.oppHp - (oCut === 2 ? 1.5 : 0.6));
+                            matchState.oppHp = Math.max(1, matchState.oppHp - (oCut === 2 ? 0.9 : 0.4));
                             hpChanged = true;
                         }
                     }
@@ -5483,6 +5617,9 @@
                             p: {
                                 x: r3(player.root.position.x), z: r3(player.root.position.z), rot: r3(player.root.rotation.y),
                                 hp: matchState.playerHp, stm: Math.round(playerStamina.value * 10) / 10,
+                                stmMax: Math.round(playerStamina.max * 10) / 10,
+                                exh: Math.round(playerStamina.exhaustedTimer * 10) / 10,
+                                ldot: Math.round(playerStamina.liverDotTimer * 10) / 10,
                                 inj: { jaw: Math.round(playerInjuries.jaw), face: Math.round(playerInjuries.face), ribs: Math.round(playerInjuries.ribs), body: Math.round(playerInjuries.body) },
                                 punch: punchState.active, prog: r3(punchState.progress),
                                 shell: r3(defenseState.shell), level: r3(defenseState.levelChange),
@@ -5496,6 +5633,9 @@
                             o: {
                                 x: r3(opponent.root.position.x), z: r3(opponent.root.position.z), rot: r3(opponent.root.rotation.y),
                                 hp: matchState.oppHp, stm: Math.round(oppStamina.value * 10) / 10,
+                                stmMax: Math.round(oppStamina.max * 10) / 10,
+                                exh: Math.round(oppStamina.exhaustedTimer * 10) / 10,
+                                ldot: Math.round(oppStamina.liverDotTimer * 10) / 10,
                                 inj: { jaw: Math.round(oppInjuries.jaw), face: Math.round(oppInjuries.face), ribs: Math.round(oppInjuries.ribs), body: Math.round(oppInjuries.body) },
                                 punch: oppPunchState.active, prog: r3(oppPunchState.progress),
                                 shell: r3(oppDefenseState.shell), level: r3(oppDefenseState.levelChange),
@@ -5605,13 +5745,15 @@
                 telDropEl.textContent = `${player.currentLevelDropCm.toFixed(1)} cm`;
                 telKneeEl.textContent = `${player.currentKneeFlexDeg.toFixed(0)}°`;
                 if (telStmEl) {
-                    const pFat = getFatigueFactors(playerStamina.value);
-                    const multTag = playerStamina.comboCount > 1 || playerStamina.samePunchStreak > 1 || playerStamina.sameHandStreak > 1
-                        ? ` x${playerStamina.lastMult.toFixed(2)}`
+                    const pStg = getStaminaStage(playerStamina);
+                    const multTag = playerStamina.comboCount >= 1 && playerStamina.chainMult > 1.01
+                        ? ` x${playerStamina.chainMult.toFixed(2)}`
                         : '';
-                    telStmEl.textContent = `${pFat.label}${multTag}`;
-                    telStmEl.className = pFat.label === 'GASSED' ? 'text-orange-400 font-semibold'
-                        : pFat.label === 'TIRED' ? 'text-amber-300 font-semibold'
+                    const capTag = playerStamina.max < 99.5 ? ` /${Math.round(playerStamina.max)}` : '';
+                    const liverTag = playerStamina.liverDotTimer > 0 ? ' LIVER' : '';
+                    telStmEl.textContent = `${pStg.label}${multTag}${capTag}${liverTag}`;
+                    telStmEl.className = pStg.id === 'exhausted' ? 'text-rose-400 font-semibold'
+                        : pStg.id === 'tired' ? 'text-amber-300 font-semibold'
                         : 'text-emerald-300 font-semibold';
                 }
                 const isShell = defenseState.shell > 0.35;
