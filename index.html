@@ -123,6 +123,22 @@
         <div id="hit-sub-text" class="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-slate-200/90 mt-0.5"></div>
     </div>
 
+    <!-- Knockdown 10-Count Banner -->
+    <div id="knockdown-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center p-4">
+        <div class="hud-glass rounded-2xl px-7 py-5 max-w-xs w-full text-center shadow-2xl border border-amber-400/40 bg-slate-950/75">
+            <div id="kd-title" class="text-2xl font-black tracking-wider uppercase text-amber-300">KNOCKDOWN!</div>
+            <div id="kd-reason" class="text-[11px] font-bold tracking-wide uppercase text-slate-200 mt-0.5">Count</div>
+            <div id="kd-count" class="text-6xl font-black font-mono text-white my-2 drop-shadow-[0_0_16px_rgba(251,191,36,0.55)]">1</div>
+            <div id="kd-prompt-wrap" class="hidden mt-2">
+                <div class="h-2.5 rounded-full bg-slate-900/90 border border-slate-700 overflow-hidden mb-1.5">
+                    <div id="kd-recovery-fill" class="h-full bg-emerald-400 transition-all duration-75" style="width: 0%"></div>
+                </div>
+                <div class="text-[11px] font-extrabold tracking-widest uppercase text-amber-200 animate-pulse">Mash Space to Get Up!</div>
+            </div>
+            <div id="kd-status-text" class="text-[10px] font-bold tracking-widest uppercase text-slate-400 mt-1"></div>
+        </div>
+    </div>
+
     <!-- KO / Match Over Overlay -->
     <div id="ko-overlay" class="hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="hud-glass rounded-2xl px-7 py-6 max-w-sm w-full text-center shadow-2xl border border-slate-400/25">
@@ -169,6 +185,10 @@
                 <button id="btn-ai" class="game-btn rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
                     <span class="keycap">P</span>
                     <span>AI: <strong id="ai-state" class="text-emerald-400">ON</strong></span>
+                </button>
+                <button id="btn-diff" class="game-btn rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
+                    <span class="keycap">O</span>
+                    <strong id="diff-state" class="text-amber-300">MED</strong>
                 </button>
                 <button id="btn-camera" class="game-btn rounded-xl px-2.5 sm:px-3 py-2 text-xs font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
                     <span class="keycap">G</span>
@@ -229,7 +249,7 @@
             <div class="flex-1 hud-glass rounded-xl px-3 py-1.5 shadow-lg">
                 <div class="flex items-center justify-between text-[11px] font-extrabold tracking-wide mb-1">
                     <span class="text-sky-300">YOU <span class="text-[10px] font-semibold text-slate-400 hidden sm:inline">(BLUE)</span></span>
-                    <span id="player-hp-text" class="font-mono text-white">100</span>
+                    <span id="player-hp-text" class="font-mono text-white">200</span>
                 </div>
                 <div class="relative h-2.5 sm:h-3 rounded-full bg-slate-900/90 border border-slate-700/80 overflow-hidden">
                     <div id="player-hp-trail" class="hp-trail absolute inset-y-0 right-0 bg-amber-300/80" style="width: 100%"></div>
@@ -240,6 +260,15 @@
                         <div id="player-stm-fill" class="hp-fill absolute inset-y-0 right-0 bg-emerald-400" style="width: 100%"></div>
                     </div>
                     <span id="player-stm-text" class="font-mono text-[9px] font-bold text-emerald-300 w-6 text-right">100</span>
+                </div>
+                <div id="player-injuries" class="flex flex-wrap gap-1 mt-1 min-h-[14px] text-[9px] font-bold tracking-wide text-slate-400">
+                    <span class="opacity-65">NO INJURIES</span>
+                </div>
+                <div id="player-kd-pips" class="flex items-center gap-1 mt-1 text-[8px] font-bold tracking-wider text-slate-400">
+                    <span class="opacity-70">KD</span>
+                    <span class="w-2 h-2 rounded-full bg-slate-700/90 border border-slate-600"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-700/90 border border-slate-600"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-700/90 border border-slate-600"></span>
                 </div>
             </div>
 
@@ -252,7 +281,7 @@
             <!-- Opponent Health & Stamina -->
             <div class="flex-1 hud-glass rounded-xl px-3 py-1.5 shadow-lg">
                 <div class="flex items-center justify-between text-[11px] font-extrabold tracking-wide mb-1">
-                    <span id="opp-hp-text" class="font-mono text-white">100</span>
+                    <span id="opp-hp-text" class="font-mono text-white">200</span>
                     <span class="text-rose-400"><span class="text-[10px] font-semibold text-slate-400 hidden sm:inline">(RED) </span>OPPONENT</span>
                 </div>
                 <div class="relative h-2.5 sm:h-3 rounded-full bg-slate-900/90 border border-slate-700/80 overflow-hidden">
@@ -265,6 +294,15 @@
                         <div id="opp-stm-fill" class="hp-fill absolute inset-y-0 left-0 bg-emerald-400" style="width: 100%"></div>
                     </div>
                 </div>
+                <div id="opp-injuries" class="flex flex-wrap justify-end gap-1 mt-1 min-h-[14px] text-[9px] font-bold tracking-wide text-slate-400">
+                    <span class="opacity-65">NO INJURIES</span>
+                </div>
+                <div id="opp-kd-pips" class="flex items-center justify-end gap-1 mt-1 text-[8px] font-bold tracking-wider text-slate-400">
+                    <span class="w-2 h-2 rounded-full bg-slate-700/90 border border-slate-600"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-700/90 border border-slate-600"></span>
+                    <span class="w-2 h-2 rounded-full bg-slate-700/90 border border-slate-600"></span>
+                    <span class="opacity-70">KD</span>
+                </div>
             </div>
         </div>
     </div>
@@ -276,9 +314,9 @@
             <span class="text-sky-400">Arrows: Glide • 2x Tap: Leap/Angle</span>
         </div>
         <div class="grid grid-cols-2 gap-x-4 gap-y-1">
-            <div><span class="keycap">W</span> Jab &nbsp; <span class="keycap">E</span> Cross</div>
-            <div><span class="keycap">Q</span> L Hook &nbsp; <span class="keycap">R</span> R Hook</div>
-            <div><span class="keycap">S</span> L Upper &nbsp; <span class="keycap">D</span> R Upper</div>
+            <div><span class="keycap">S</span> Jab &nbsp; <span class="keycap">D</span> Cross</div>
+            <div><span class="keycap">W</span> L Hook &nbsp; <span class="keycap">E</span> R Hook</div>
+            <div><span class="keycap">Q</span> L Upper &nbsp; <span class="keycap">R</span> R Upper</div>
             <div><span class="keycap">X</span> B.Jab &nbsp; <span class="keycap">C</span> B.Cross</div>
             <div><span class="keycap">Z</span> B.L Hook &nbsp; <span class="keycap">V</span> B.R Hook</div>
             <div class="text-emerald-300"><span class="keycap">A</span> Slip Left &nbsp; <span class="keycap">F</span> Slip Right</div>
@@ -678,6 +716,8 @@
                 this.currentHipDeg = -40;
                 this.currentTorsoTwistDeg = 0;
                 this.currentHeadShiftCm = 0;
+                this.headVisible = true;
+                this.damageMarks = [];
                 this.currentLevelDropCm = 0;
                 this.currentKneeFlexDeg = 0;
                 this.baseHeadZ = -0.055;
@@ -759,8 +799,298 @@
             }
 
             setHeadVisible(visible) {
+                this.headVisible = visible;
                 for (let i = 0; i < this.headVisuals.length; i++) {
                     this.headVisuals[i].visible = visible;
+                }
+                for (let i = 0; i < this.damageMarks.length; i++) {
+                    const m = this.damageMarks[i];
+                    if (m.isHead) {
+                        m.mesh.visible = (m.currAlpha > 0.01) && visible;
+                    }
+                }
+            }
+
+            makeDamageTexture(kind) {
+                const size = 96;
+                const canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+                ctx.clearRect(0, 0, size, size);
+                const cx = size / 2;
+                const cy = size / 2;
+
+                if (kind === 'bruise') {
+                    // Soft organic mottled bruise
+                    const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, size * 0.46);
+                    g.addColorStop(0.0, 'rgba(255, 255, 255, 0.96)');
+                    g.addColorStop(0.45, 'rgba(235, 220, 240, 0.72)');
+                    g.addColorStop(0.78, 'rgba(200, 180, 210, 0.28)');
+                    g.addColorStop(1.0, 'rgba(180, 160, 190, 0.0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, size * 0.46, size * 0.40, -0.18, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Secondary blotch for natural bruising
+                    const g2 = ctx.createRadialGradient(cx - 10, cy + 7, 2, cx - 8, cy + 6, size * 0.28);
+                    g2.addColorStop(0.0, 'rgba(255, 255, 255, 0.55)');
+                    g2.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+                    ctx.fillStyle = g2;
+                    ctx.beginPath();
+                    ctx.arc(cx - 8, cy + 6, size * 0.28, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (kind === 'black_eye') {
+                    // Ringed raccoon/socket bruise around the eye
+                    const outer = ctx.createRadialGradient(cx, cy, size * 0.14, cx, cy, size * 0.48);
+                    outer.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)');
+                    outer.addColorStop(0.32, 'rgba(255, 255, 255, 0.95)');
+                    outer.addColorStop(0.68, 'rgba(220, 200, 235, 0.52)');
+                    outer.addColorStop(1.0, 'rgba(180, 160, 200, 0.0)');
+                    ctx.fillStyle = outer;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy + 2, size * 0.48, size * 0.39, 0.06, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (kind === 'cut') {
+                    // Red inflamed halo + sharp jagged laceration
+                    const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, size * 0.46);
+                    halo.addColorStop(0.0, 'rgba(220, 38, 38, 0.72)');
+                    halo.addColorStop(0.5, 'rgba(185, 28, 28, 0.32)');
+                    halo.addColorStop(1.0, 'rgba(153, 27, 27, 0.0)');
+                    ctx.fillStyle = halo;
+                    ctx.fillRect(0, 0, size, size);
+
+                    ctx.strokeStyle = 'rgba(110, 8, 18, 0.98)';
+                    ctx.lineWidth = 7;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(14, cy + 5);
+                    ctx.lineTo(33, cy - 3);
+                    ctx.lineTo(48, cy + 4);
+                    ctx.lineTo(66, cy - 5);
+                    ctx.lineTo(82, cy + 2);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(225, 29, 72, 0.95)';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                } else if (kind === 'bleed') {
+                    // Thin tapering crimson blood trickle
+                    const bg = ctx.createLinearGradient(cx, 6, cx, size - 6);
+                    bg.addColorStop(0.0, 'rgba(190, 18, 60, 0.95)');
+                    bg.addColorStop(0.65, 'rgba(159, 18, 57, 0.80)');
+                    bg.addColorStop(1.0, 'rgba(136, 19, 55, 0.0)');
+                    ctx.fillStyle = bg;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 8, 10);
+                    ctx.quadraticCurveTo(cx + 6, cy, cx - 2, size - 8);
+                    ctx.quadraticCurveTo(cx - 10, cy + 8, cx - 12, 10);
+                    ctx.closePath();
+                    ctx.fill();
+                    // Second smaller streak
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 12, 12);
+                    ctx.quadraticCurveTo(cx + 16, cy - 6, cx + 11, cy + 16);
+                    ctx.quadraticCurveTo(cx + 6, cy, cx + 6, 12);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                const tex = new THREE.CanvasTexture(canvas);
+                tex.needsUpdate = true;
+                return tex;
+            }
+
+            addDamageMark(parent, cfg) {
+                const {
+                    tex, w, h, pos, normal, roll = 0, isHead = false,
+                    zone, startAt = 10, fullAt = 72,
+                    lightColor = 0xb8324a, deepColor = 0x3b1542,
+                    maxOpacity = 0.86, minScale = 0.72, maxScale = 1.16
+                } = cfg;
+                const mat = new THREE.MeshBasicMaterial({
+                    map: tex,
+                    color: lightColor,
+                    transparent: true,
+                    opacity: 0,
+                    depthWrite: false,
+                    polygonOffset: true,
+                    polygonOffsetFactor: -3,
+                    polygonOffsetUnits: -3
+                });
+                const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+                mesh.position.copy(pos);
+                const n = normal.clone().normalize();
+                const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+                if (roll !== 0) {
+                    q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll));
+                }
+                mesh.quaternion.copy(q);
+                mesh.renderOrder = isHead ? 6 : 4;
+                mesh.visible = false;
+                parent.add(mesh);
+
+                this.damageMarks.push({
+                    mesh,
+                    mat,
+                    isHead,
+                    zone,
+                    startAt,
+                    fullAt,
+                    lightColor: new THREE.Color(lightColor),
+                    deepColor: new THREE.Color(deepColor),
+                    maxOpacity,
+                    minScale,
+                    maxScale,
+                    currAlpha: 0
+                });
+            }
+
+            buildDamageVisuals() {
+                const bruiseTex = this.makeDamageTexture('bruise');
+                const blackEyeTex = this.makeDamageTexture('black_eye');
+                const cutTex = this.makeDamageTexture('cut');
+                const bleedTex = this.makeDamageTexture('bleed');
+                if (!bruiseTex || !blackEyeTex || !cutTex || !bleedTex) return;
+
+                // Helper for exact outward normal on head cranium ellipsoid
+                const headNormal = (x, y, z) => new THREE.Vector3(
+                    x / (0.090 * 0.090),
+                    (y - 0.072) / (0.104 * 0.104),
+                    (z + 0.004) / (0.100 * 0.100)
+                ).normalize();
+
+                // --- FACE: Black Eyes, Swelling, Eyebrow/Cheek Cuts & Bleeding ---
+                // Right eye black eye (viewer's left when facing opponent)
+                this.addDamageMark(this.head, {
+                    tex: blackEyeTex, w: 0.056, h: 0.044,
+                    pos: new THREE.Vector3(0.034, 0.079, -0.0965),
+                    normal: headNormal(0.034, 0.079, -0.0965),
+                    isHead: true, zone: 'face', startAt: 10, fullAt: 70,
+                    lightColor: 0x8a3059, deepColor: 0x261036, maxOpacity: 0.90, minScale: 0.78, maxScale: 1.18
+                });
+                // Left eye black eye (builds up after more head damage)
+                this.addDamageMark(this.head, {
+                    tex: blackEyeTex, w: 0.054, h: 0.042,
+                    pos: new THREE.Vector3(-0.034, 0.079, -0.0965),
+                    normal: headNormal(-0.034, 0.079, -0.0965),
+                    isHead: true, zone: 'face', startAt: 28, fullAt: 82,
+                    lightColor: 0x8a3059, deepColor: 0x2a123a, maxOpacity: 0.85, minScale: 0.75, maxScale: 1.15
+                });
+                // Right under-eye puffy purple bruise
+                this.addDamageMark(this.head, {
+                    tex: bruiseTex, w: 0.042, h: 0.026,
+                    pos: new THREE.Vector3(0.038, 0.062, -0.096),
+                    normal: headNormal(0.038, 0.062, -0.096),
+                    isHead: true, zone: 'face', startAt: 34, fullAt: 76,
+                    lightColor: 0x7c2d4d, deepColor: 0x2d0f3a, maxOpacity: 0.84, minScale: 0.8, maxScale: 1.22
+                });
+                // Left eyebrow cut (shows at FACIAL CUT / stage 1)
+                this.addDamageMark(this.head, {
+                    tex: cutTex, w: 0.040, h: 0.018,
+                    pos: new THREE.Vector3(-0.035, 0.104, -0.093),
+                    normal: headNormal(-0.035, 0.104, -0.093),
+                    roll: 0.24, isHead: true, zone: 'face', startAt: 28, fullAt: 68,
+                    lightColor: 0xffffff, deepColor: 0xffd0d6, maxOpacity: 0.96, minScale: 0.75, maxScale: 1.15
+                });
+                // Right cheek cut (shows harder as damage mounts toward DEEP CUT)
+                this.addDamageMark(this.head, {
+                    tex: cutTex, w: 0.036, h: 0.016,
+                    pos: new THREE.Vector3(0.056, 0.056, -0.082),
+                    normal: headNormal(0.056, 0.056, -0.082),
+                    roll: -0.32, isHead: true, zone: 'face', startAt: 42, fullAt: 76,
+                    lightColor: 0xffffff, deepColor: 0xffcdd2, maxOpacity: 0.95, minScale: 0.76, maxScale: 1.16
+                });
+                // Bleeding streak down from left brow (visible at DEEP CUT / stage 2)
+                this.addDamageMark(this.head, {
+                    tex: bleedTex, w: 0.024, h: 0.044,
+                    pos: new THREE.Vector3(-0.044, 0.078, -0.092),
+                    normal: headNormal(-0.044, 0.078, -0.092),
+                    roll: -0.08, isHead: true, zone: 'face', startAt: 62, fullAt: 85,
+                    lightColor: 0xffffff, deepColor: 0xffffff, maxOpacity: 0.90, minScale: 0.85, maxScale: 1.10
+                });
+
+                // --- JAW & CHIN: Bruised Chin, Swollen Jawline & Split Lower Lip ---
+                this.addDamageMark(this.head, {
+                    tex: bruiseTex, w: 0.052, h: 0.040,
+                    pos: new THREE.Vector3(0, -0.017, -0.1005),
+                    normal: new THREE.Vector3(0, -0.12, -1),
+                    isHead: true, zone: 'jaw', startAt: 10, fullAt: 68,
+                    lightColor: 0xb93c52, deepColor: 0x38123b, maxOpacity: 0.88, minScale: 0.72, maxScale: 1.22
+                });
+                this.addDamageMark(this.head, {
+                    tex: bruiseTex, w: 0.056, h: 0.046,
+                    pos: new THREE.Vector3(-0.050, 0.012, -0.074),
+                    normal: new THREE.Vector3(-0.68, -0.05, -0.73),
+                    isHead: true, zone: 'jaw', startAt: 22, fullAt: 72,
+                    lightColor: 0xa23354, deepColor: 0x30103d, maxOpacity: 0.86, minScale: 0.76, maxScale: 1.24
+                });
+                this.addDamageMark(this.head, {
+                    tex: bruiseTex, w: 0.056, h: 0.046,
+                    pos: new THREE.Vector3(0.050, 0.012, -0.074),
+                    normal: new THREE.Vector3(0.68, -0.05, -0.73),
+                    isHead: true, zone: 'jaw', startAt: 34, fullAt: 78,
+                    lightColor: 0xa23354, deepColor: 0x30103d, maxOpacity: 0.84, minScale: 0.76, maxScale: 1.22
+                });
+                // Split lower lip / chin cut (at CRACKED/BROKEN JAW)
+                this.addDamageMark(this.head, {
+                    tex: cutTex, w: 0.030, h: 0.015,
+                    pos: new THREE.Vector3(0.010, 0.002, -0.097),
+                    normal: new THREE.Vector3(0.15, -0.08, -0.98),
+                    roll: 0.16, isHead: true, zone: 'jaw', startAt: 46, fullAt: 74,
+                    lightColor: 0xffffff, deepColor: 0xffd0d6, maxOpacity: 0.94, minScale: 0.78, maxScale: 1.15
+                });
+
+                // --- TORSO: Solar Plexus Welt, Chest Bruise & Liver / Lead Rib Bruises ---
+                this.addDamageMark(this.torso, {
+                    tex: bruiseTex, w: 0.115, h: 0.100,
+                    pos: new THREE.Vector3(0, 0.19, -0.0985),
+                    normal: new THREE.Vector3(0, 0, -1),
+                    isHead: false, zone: 'body', startAt: 12, fullAt: 72,
+                    lightColor: 0xc23e54, deepColor: 0x3b1544, maxOpacity: 0.78, minScale: 0.72, maxScale: 1.18
+                });
+                this.addDamageMark(this.torso, {
+                    tex: bruiseTex, w: 0.125, h: 0.095,
+                    pos: new THREE.Vector3(-0.025, 0.305, -0.109),
+                    normal: new THREE.Vector3(-0.14, 0, -0.99),
+                    roll: 0.15, isHead: false, zone: 'body', startAt: 26, fullAt: 84,
+                    lightColor: 0xbd3a52, deepColor: 0x35123f, maxOpacity: 0.72, minScale: 0.72, maxScale: 1.16
+                });
+                // Right flank / liver bruise
+                this.addDamageMark(this.torso, {
+                    tex: bruiseTex, w: 0.115, h: 0.125,
+                    pos: new THREE.Vector3(0.144, 0.165, -0.048),
+                    normal: new THREE.Vector3(0.90, 0, -0.44),
+                    roll: 0.22, isHead: false, zone: 'ribs', startAt: 10, fullAt: 70,
+                    lightColor: 0xaa3054, deepColor: 0x2c0e3a, maxOpacity: 0.85, minScale: 0.74, maxScale: 1.22
+                });
+                // Left lead ribs bruise
+                this.addDamageMark(this.torso, {
+                    tex: bruiseTex, w: 0.105, h: 0.115,
+                    pos: new THREE.Vector3(-0.144, 0.185, -0.048),
+                    normal: new THREE.Vector3(-0.90, 0, -0.44),
+                    roll: -0.22, isHead: false, zone: 'ribs', startAt: 22, fullAt: 80,
+                    lightColor: 0xaa3054, deepColor: 0x2c0e3a, maxOpacity: 0.80, minScale: 0.74, maxScale: 1.18
+                });
+            }
+
+            updateInjuryVisuals(inj) {
+                if (!inj || !this.damageMarks.length) return;
+                for (let i = 0; i < this.damageMarks.length; i++) {
+                    const m = this.damageMarks[i];
+                    const dmg = inj[m.zone] || 0;
+                    const t = THREE.MathUtils.clamp((dmg - m.startAt) / Math.max(1, m.fullAt - m.startAt), 0, 1);
+                    const alpha = t * m.maxOpacity;
+                    m.currAlpha = alpha;
+                    m.mesh.visible = (alpha > 0.01) && (!m.isHead || this.headVisible);
+                    if (m.mesh.visible) {
+                        m.mat.opacity = alpha;
+                        m.mat.color.copy(m.lightColor).lerp(m.deepColor, Math.pow(t, 0.85));
+                        const s = THREE.MathUtils.lerp(m.minScale, m.maxScale, t);
+                        m.mesh.scale.set(s, s, 1);
+                    }
                 }
             }
 
@@ -1026,6 +1356,9 @@
                 this.eyeAnchor.position.set(0, 0.084, -0.105);
                 this.head.add(this.eyeAnchor);
 
+                // Progressive 3D bruises, black eyes, cuts & bleeding streaks
+                this.buildDamageVisuals();
+
                 // -----------------------------------------------------------------
                 // 4. IK ARMS (Upper Arm, Elbow, Forearm, Boxing Glove + Hitboxes)
                 // -----------------------------------------------------------------
@@ -1209,8 +1542,8 @@
                 const slipAbs = Math.max(slipLeft, slipRight);
                 const shell = params.shell || 0;
                 const levelChange = params.levelChange || 0;
-                const recoilX = params.recoilX || 0;
-                const recoilZ = params.recoilZ || 0;
+                const recoilX = Number.isFinite(params.recoilX) ? THREE.MathUtils.clamp(params.recoilX, -0.85, 0.85) : 0;
+                const recoilZ = Number.isFinite(params.recoilZ) ? THREE.MathUtils.clamp(params.recoilZ, -0.85, 0.85) : 0;
                 const pelvisDip = params.pelvisDip || 0;
                 const leftFootOffset = params.leftFootOffset || new THREE.Vector3();
                 const rightFootOffset = params.rightFootOffset || new THREE.Vector3();
@@ -1787,26 +2120,27 @@
 
             // 10-Punch Configuration Table (with base damage & stamina costs)
             const PUNCH_CONFIG = {
-                jab:           { hand: 'left',  extDur: 0.125, holdDur: 0.040, retDur: 0.150, heavy: false, recoilX:  0.85, recoilZ:  0.10, damage:  6, staminaCost:  3.2, label: 'JAB' },
-                cross:         { hand: 'right', extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  1.45, recoilZ: -0.25, damage: 12, staminaCost:  5.8, label: 'RIGHT CROSS' },
-                leftHook:      { hand: 'left',  extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  0.45, recoilZ:  1.55, damage: 14, staminaCost:  6.5, label: 'LEFT HOOK' },
-                rightHook:     { hand: 'right', extDur: 0.165, holdDur: 0.055, retDur: 0.195, heavy: true,  recoilX:  0.45, recoilZ: -1.55, damage: 15, staminaCost:  6.8, label: 'RIGHT HOOK' },
-                leftUpper:     { hand: 'left',  extDur: 0.150, holdDur: 0.048, retDur: 0.175, heavy: true,  recoilX:  1.30, recoilZ:  0.30, damage: 14, staminaCost:  6.5, label: 'LEFT UPPERCUT' },
-                rightUpper:    { hand: 'right', extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  1.40, recoilZ: -0.30, damage: 16, staminaCost:  7.2, label: 'RIGHT UPPERCUT' },
-                bodyJab:       { hand: 'left',  extDur: 0.135, holdDur: 0.042, retDur: 0.160, heavy: false, recoilX:  0.70, recoilZ:  0.08, damage:  5, staminaCost:  3.6, label: 'BODY JAB' },
-                bodyCross:     { hand: 'right', extDur: 0.165, holdDur: 0.050, retDur: 0.195, heavy: true,  recoilX:  1.25, recoilZ: -0.15, damage: 10, staminaCost:  6.2, label: 'BODY CROSS' },
-                bodyLeftHook:  { hand: 'left',  extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  0.40, recoilZ:  1.35, damage: 13, staminaCost:  6.8, label: 'LIVER HOOK' },
-                bodyRightHook: { hand: 'right', extDur: 0.170, holdDur: 0.052, retDur: 0.195, heavy: true,  recoilX:  0.40, recoilZ: -1.35, damage: 11, staminaCost:  6.5, label: 'BODY RIGHT HOOK' }
+                jab:           { hand: 'left',  extDur: 0.125, holdDur: 0.040, retDur: 0.150, heavy: false, recoilX:  0.85, recoilZ:  0.10, damage:  6, staminaCost:  1.8, label: 'JAB' },
+                cross:         { hand: 'right', extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  1.45, recoilZ: -0.25, damage: 12, staminaCost:  3.0, label: 'RIGHT CROSS' },
+                leftHook:      { hand: 'left',  extDur: 0.155, holdDur: 0.050, retDur: 0.185, heavy: true,  recoilX:  0.45, recoilZ:  1.55, damage: 14, staminaCost:  3.4, label: 'LEFT HOOK' },
+                rightHook:     { hand: 'right', extDur: 0.165, holdDur: 0.055, retDur: 0.195, heavy: true,  recoilX:  0.45, recoilZ: -1.55, damage: 15, staminaCost:  3.6, label: 'RIGHT HOOK' },
+                leftUpper:     { hand: 'left',  extDur: 0.150, holdDur: 0.048, retDur: 0.175, heavy: true,  recoilX:  1.30, recoilZ:  0.30, damage: 14, staminaCost:  3.4, label: 'LEFT UPPERCUT' },
+                rightUpper:    { hand: 'right', extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  1.40, recoilZ: -0.30, damage: 16, staminaCost:  3.8, label: 'RIGHT UPPERCUT' },
+                bodyJab:       { hand: 'left',  extDur: 0.135, holdDur: 0.042, retDur: 0.160, heavy: false, recoilX:  0.70, recoilZ:  0.08, damage:  5, staminaCost:  2.0, label: 'BODY JAB' },
+                bodyCross:     { hand: 'right', extDur: 0.165, holdDur: 0.050, retDur: 0.195, heavy: true,  recoilX:  1.25, recoilZ: -0.15, damage: 10, staminaCost:  3.2, label: 'BODY CROSS' },
+                bodyLeftHook:  { hand: 'left',  extDur: 0.160, holdDur: 0.052, retDur: 0.190, heavy: true,  recoilX:  0.40, recoilZ:  1.35, damage: 13, staminaCost:  3.6, label: 'LIVER HOOK' },
+                bodyRightHook: { hand: 'right', extDur: 0.170, holdDur: 0.052, retDur: 0.195, heavy: true,  recoilX:  0.40, recoilZ: -1.35, damage: 11, staminaCost:  3.4, label: 'BODY RIGHT HOOK' }
             };
 
-            const MAX_HP = 100;
+            const MAX_HP = 200;
+            const MAX_KNOCKDOWNS = 3;
             const MAX_STAMINA = 100;
-            const STEP_STAMINA_COST = 1.2;
-            const GLIDE_STAMINA_RATE = 1.8;
-            const LEAP_FWD_STAMINA_COST = 7.0;
-            const LEAP_ANGLE_STAMINA_COST = 8.0;
-            const SLIP_STAMINA_COST = 1.0;
-            const LEVEL_STAMINA_COST = 0.8;
+            const STEP_STAMINA_COST = 0.6;
+            const GLIDE_STAMINA_RATE = 0.6;
+            const LEAP_FWD_STAMINA_COST = 3.5;
+            const LEAP_ANGLE_STAMINA_COST = 4.0;
+            const SLIP_STAMINA_COST = 0.5;
+            const LEVEL_STAMINA_COST = 0.4;
 
             // Shortest-arc angle helpers for independent delayed fighter facing
             function shortestAngleDelta(from, to) {
@@ -1820,11 +2154,11 @@
             }
 
             const BODY_STAMINA_DRAIN = {
-                liver_ribs: 16,
-                solar_plexus: 14,
-                lead_ribs: 8,
-                upper_chest: 5,
-                upper_back: 5
+                liver_ribs: 11,
+                solar_plexus: 9,
+                lead_ribs: 5,
+                upper_chest: 3,
+                upper_back: 3
             };
 
             const ZONE_DAMAGE_MULT = {
@@ -1839,6 +2173,63 @@
                 left_shoulder: 0.35,
                 right_shoulder: 0.35
             };
+
+            const ZONE_TO_INJURY = {
+                chin: 'jaw',
+                cranium: 'face',
+                lead_ribs: 'ribs',
+                liver_ribs: 'ribs',
+                solar_plexus: 'body',
+                upper_chest: 'body',
+                upper_back: 'body'
+            };
+
+            const INJURY_DEFS = {
+                jaw:  { s1At: 38, s2At: 72, s1Label: 'CRACKED JAW',  s2Label: 'BROKEN JAW',  s1Mult: 1.45, s2Mult: 1.85 },
+                face: { s1At: 36, s2At: 70, s1Label: 'FACIAL CUT',   s2Label: 'DEEP CUT',    s1Mult: 1.35, s2Mult: 1.70 },
+                ribs: { s1At: 36, s2At: 70, s1Label: 'BRUISED RIBS', s2Label: 'BROKEN RIBS', s1Mult: 1.45, s2Mult: 1.90 },
+                body: { s1At: 38, s2At: 72, s1Label: 'WINDED GUT',   s2Label: 'SOLAR DMG',   s1Mult: 1.40, s2Mult: 1.80 }
+            };
+
+            function makeInjuryState() {
+                return { jaw: 0, face: 0, ribs: 0, body: 0 };
+            }
+
+            function getInjuryStage(inj, zone) {
+                const def = INJURY_DEFS[zone];
+                if (!def) return 0;
+                const val = inj[zone] || 0;
+                return val >= def.s2At ? 2 : val >= def.s1At ? 1 : 0;
+            }
+
+            function getInjuryDamageMult(inj, targetId) {
+                const zone = ZONE_TO_INJURY[targetId];
+                if (!zone) return 1.0;
+                const stage = getInjuryStage(inj, zone);
+                const def = INJURY_DEFS[zone];
+                return stage === 2 ? def.s2Mult : stage === 1 ? def.s1Mult : 1.0;
+            }
+
+            function applyStructuralDamage(inj, target, punchCfg, powerMult, velMult = 1.0) {
+                const zone = ZONE_TO_INJURY[target.id];
+                if (!zone) return null;
+                const beforeStage = getInjuryStage(inj, zone);
+                const heavyBonus = punchCfg.heavy ? 1.35 : 0.65;
+                const spotBonus = (target.id === 'chin' || target.id === 'liver_ribs' || target.id === 'solar_plexus') ? 1.25 : 0.95;
+                const velScale = THREE.MathUtils.clamp(velMult, 0.45, 1.85);
+                const gain = punchCfg.damage * heavyBonus * spotBonus * (0.55 + 0.45 * powerMult) * velScale;
+                inj[zone] = Math.min(120, inj[zone] + gain);
+                const afterStage = getInjuryStage(inj, zone);
+                if (afterStage > beforeStage) {
+                    const def = INJURY_DEFS[zone];
+                    return { zone, stage: afterStage, label: afterStage === 2 ? def.s2Label : def.s1Label };
+                }
+                return null;
+            }
+
+            const playerInjuries = makeInjuryState();
+            const oppInjuries = makeInjuryState();
+            let bleedTickTimer = 0;
 
             function makeStaminaState() {
                 return {
@@ -1861,73 +2252,89 @@
 
             function getFatigueFactors(staminaVal) {
                 const ratio = THREE.MathUtils.clamp(staminaVal / MAX_STAMINA, 0, 1);
-                const fatigue = ratio >= 0.55 ? 0 : Math.pow((0.55 - ratio) / 0.55, 1.35);
+                const fatigue = ratio >= 0.55 ? 0 : Math.pow((0.55 - ratio) / 0.55, 1.2);
+                const lowRatio = ratio >= 0.30 ? 0 : (0.30 - ratio) / 0.30;
                 return {
                     ratio,
                     fatigue,
-                    // Never locks out punching — smoothly scales down speed, power, and accuracy
-                    speedMult: 1 + fatigue * 0.58,
-                    powerMult: 1 - fatigue * 0.45,
-                    aimScale: 1 - fatigue * 0.52,
-                    jitterX: fatigue * 0.080,
-                    jitterY: fatigue * 0.060,
+                    // Never locks out punching — sluggish speed (up to 3.1x slower) & startup delay below 30% stamina
+                    speedMult: 1 + fatigue * 2.1,
+                    startupDelay: lowRatio * 0.18 + lowRatio * lowRatio * 0.14, // 0s at 30% -> 0.32s at 0%
+                    powerMult: 1 - fatigue * 0.48,
+                    aimScale: 1 - fatigue * 0.55,
+                    jitterX: fatigue * 0.085,
+                    jitterY: fatigue * 0.065,
                     label: ratio < 0.25 ? 'GASSED' : ratio < 0.50 ? 'TIRED' : ratio < 0.78 ? 'WORKING' : 'FRESH'
                 };
             }
 
-            function spendMovementStamina(st, amount, delay = 0.14) {
+            function spendMovementStamina(st, amount, delay = 0.14, actionKey = null, sideKey = null) {
+                if (actionKey) {
+                    applyExertionCost(st, amount, actionKey, sideKey, delay);
+                    return;
+                }
                 st.value = Math.max(0, st.value - amount);
                 st.regenDelay = Math.max(st.regenDelay, delay);
             }
 
-            function applyPunchStaminaCost(st, punchKey) {
-                const cfg = PUNCH_CONFIG[punchKey];
-                if (!cfg) return 1.0;
-
-                // 1. Consecutive punches without pausing in between cost increasingly more stamina
-                if (st.pauseTimer < 0.65) st.comboCount += 1;
+            // Escalating, compounding stamina drain across consecutive punches & similar movements
+            function applyExertionCost(st, baseCost, actionKey, sideKey, regenDelay = 0.30) {
+                // 1. Continuous exertion chain without a break (compounding curve)
+                if (st.pauseTimer < 0.85) st.comboCount += 1;
                 else st.comboCount = 1;
-                const comboMult = 1 + Math.min(5, st.comboCount - 1) * 0.10;
+                const e = st.comboCount - 1;
+                const exertionMult = Math.min(5.0, 1 + 0.08 * e + 0.014 * e * e);
 
-                // 2. Repeating the exact same punch burns stamina faster
-                const isSamePunch = st.lastPunch === punchKey && st.timeSincePunch < 1.9;
-                if (isSamePunch) st.samePunchStreak += 1;
+                // 2. Repeating the exact same punch or movement escalates slightly faster
+                const isSameAction = st.lastPunch === actionKey && st.timeSincePunch < 2.1;
+                if (isSameAction) st.samePunchStreak += 1;
                 else st.samePunchStreak = 1;
-                const samePunchMult = 1 + Math.min(4, st.samePunchStreak - 1) * 0.20;
+                const r = st.samePunchStreak - 1;
+                const sameActionMult = Math.min(3.4, 1 + 0.16 * r + 0.020 * r * r);
 
-                // 3. Throwing different punches from the same arm stacks to a lesser degree
-                const isSameHand = st.lastHand === cfg.hand && st.timeSincePunch < 1.6;
-                if (isSameHand) st.sameHandStreak += 1;
-                else st.sameHandStreak = 1;
-                const sameHandMult = isSamePunch ? 1.0 : (1 + Math.min(4, st.sameHandStreak - 1) * 0.07);
+                // 3. Different actions from the same side (same arm / same direction) also escalate
+                const isSameSide = Boolean(sideKey) && st.lastHand === sideKey && st.timeSincePunch < 1.8;
+                if (isSameSide) st.sameHandStreak += 1;
+                else st.sameHandStreak = sideKey ? 1 : 0;
+                const s = Math.max(0, st.sameHandStreak - 1);
+                const sameSideMult = isSameAction ? 1.0 : Math.min(2.6, 1 + 0.09 * s + 0.010 * s * s);
 
-                const totalMult = comboMult * samePunchMult * sameHandMult;
-                const cost = cfg.staminaCost * totalMult;
+                const totalMult = exertionMult * sameActionMult * sameSideMult;
+                const cost = baseCost * totalMult;
 
                 st.value = Math.max(0, st.value - cost);
-                st.lastPunch = punchKey;
-                st.lastHand = cfg.hand;
+                st.lastPunch = actionKey;
+                st.lastHand = sideKey || null;
                 st.timeSincePunch = 0;
                 st.pauseTimer = 0;
-                st.regenDelay = Math.max(st.regenDelay, 0.30);
+                st.regenDelay = Math.max(st.regenDelay, regenDelay);
                 st.lastMult = totalMult;
                 st.lastCost = cost;
                 return cost;
             }
 
-            function tickStaminaRegen(st, isPunching, isStepping, isShelling, isLevelChanged, dt) {
+            function applyPunchStaminaCost(st, punchKey) {
+                const cfg = PUNCH_CONFIG[punchKey];
+                if (!cfg) return 1.0;
+                return applyExertionCost(st, cfg.staminaCost, punchKey, cfg.hand, 0.30);
+            }
+
+            function tickStaminaRegen(st, isPunching, isStepping, isShelling, isLevelChanged, dt, injuries = null) {
                 st.timeSincePunch += dt;
                 if (isPunching) {
                     st.pauseTimer = 0;
                 } else {
                     st.pauseTimer += dt;
-                    if (st.pauseTimer >= 0.65) st.comboCount = 0;
+                    if (st.pauseTimer >= 0.85) {
+                        st.comboCount = 0;
+                        st.lastMult = 1.0;
+                    }
                 }
-                if (st.timeSincePunch >= 1.9) {
+                if (st.timeSincePunch >= 2.1) {
                     st.samePunchStreak = 0;
                     st.lastPunch = null;
                 }
-                if (st.timeSincePunch >= 1.6) {
+                if (st.timeSincePunch >= 1.8) {
                     st.sameHandStreak = 0;
                     st.lastHand = null;
                 }
@@ -1936,16 +2343,26 @@
                     st.regenDelay = Math.max(0, st.regenDelay - dt);
                     return;
                 }
-                let regenRate = 18.5;
-                if (isStepping) regenRate *= 0.72;
-                if (isShelling) regenRate *= 0.78;
-                if (isLevelChanged) regenRate *= 0.88;
+                let regenRate = 19.0;
+                if (isStepping) regenRate *= 0.80;
+                if (isShelling) regenRate *= 0.82;
+                if (isLevelChanged) regenRate *= 0.90;
+                if (injuries) {
+                    if (getInjuryStage(injuries, 'ribs') === 2) regenRate *= 0.78;
+                    else if (getInjuryStage(injuries, 'ribs') === 1) regenRate *= 0.90;
+                    if (getInjuryStage(injuries, 'body') === 2) regenRate *= 0.85;
+                }
                 st.value = Math.min(MAX_STAMINA, st.value + regenRate * dt);
             }
 
             const matchState = {
                 playerHp: MAX_HP,
                 oppHp: MAX_HP,
+                playerHpRegenDelay: 0,
+                oppHpRegenDelay: 0,
+                playerKnockdowns: 0,
+                oppKnockdowns: 0,
+                getupProtectTimer: 0,
                 ko: false,
                 winner: null,
                 aiEnabled: true,
@@ -1958,12 +2375,26 @@
                 }
             };
 
+            const knockdown = {
+                active: false,
+                target: null,       // 'player' | 'opponent'
+                reason: '',
+                timer: 0,
+                count: 0,
+                nextCountAt: 0.95,
+                recovery: 0,
+                aiTargetCount: 5,
+                fallAnim: 0,
+                isStandingUp: false
+            };
+
             function makePunchState() {
                 return {
                     active: null,
                     queued: null,
                     phase: 'idle',
                     phaseTimer: 0,
+                    windupDur: 0,
                     progress: 0,
                     prevProgress: 0,
                     peakProgress: 1.0,
@@ -1978,6 +2409,88 @@
 
             const punchState = makePunchState();
             const oppPunchState = makePunchState();
+
+            // World-space kinematics trackers for true 3D collision velocity (glove vs target/head)
+            function makeKinematicsTracker() {
+                return { initialized: false, prev: {}, vel: {} };
+            }
+
+            function resetKinematicsTracker(tracker) {
+                tracker.initialized = false;
+                for (const k in tracker.prev) delete tracker.prev[k];
+                for (const k in tracker.vel) delete tracker.vel[k];
+            }
+
+            function recordPointKinematics(tracker, key, pos, dt, smoothRate = 32) {
+                let p = tracker.prev[key];
+                let v = tracker.vel[key];
+                if (!p) {
+                    p = pos.clone();
+                    v = new THREE.Vector3();
+                    tracker.prev[key] = p;
+                    tracker.vel[key] = v;
+                    return;
+                }
+                if (tracker.initialized && dt > 1e-4 && dt < 0.12) {
+                    const instX = (pos.x - p.x) / dt;
+                    const instY = (pos.y - p.y) / dt;
+                    const instZ = (pos.z - p.z) / dt;
+                    const inst = new THREE.Vector3(instX, instY, instZ);
+                    if (inst.lengthSq() > 256) inst.setLength(16);
+                    v.lerp(inst, Math.min(1, dt * smoothRate));
+                } else {
+                    v.set(0, 0, 0);
+                }
+                p.copy(pos);
+            }
+
+            function updateKinematicsTracker(tracker, rig, dt) {
+                rig.updateHitboxWorldCoords();
+                for (let i = 0; i < rig.hitboxes.length; i++) {
+                    const hb = rig.hitboxes[i];
+                    if (hb.category === 'LIMB') continue;
+                    recordPointKinematics(tracker, hb.id, hb.worldCenter, dt);
+                }
+                recordPointKinematics(tracker, 'left_glove', rig.leftArm.gloveHitbox.worldCenter, dt);
+                recordPointKinematics(tracker, 'right_glove', rig.rightArm.gloveHitbox.worldCenter, dt);
+                tracker.initialized = true;
+            }
+
+            function sampleBodyVelocity(tracker, key, currPos, dt, outVec) {
+                const p = tracker.prev[key];
+                const v = tracker.vel[key];
+                if (!tracker.initialized || !p || !v || dt <= 1e-4 || dt >= 0.12) {
+                    outVec.set(0, 0, 0);
+                    return outVec;
+                }
+                const inst = new THREE.Vector3(
+                    (currPos.x - p.x) / dt,
+                    (currPos.y - p.y) / dt,
+                    (currPos.z - p.z) / dt
+                );
+                if (inst.lengthSq() > 256) inst.setLength(16);
+                outVec.copy(v).multiplyScalar(0.22).addScaledVector(inst, 0.78);
+                if (outVec.lengthSq() > 256) outVec.setLength(16);
+                return outVec;
+            }
+
+            function computeRelativeClosingSpeed(attKin, defKin, hand, gloveHb, targetHb, normalWorld, dt) {
+                if (!attKin.initialized || !defKin.initialized) return 4.8;
+                const gloveVel = sampleBodyVelocity(attKin, hand === 'left' ? 'left_glove' : 'right_glove', gloveHb.worldCenter, dt, new THREE.Vector3());
+                const targetVel = sampleBodyVelocity(defKin, targetHb.id, targetHb.worldCenter, dt, new THREE.Vector3());
+                // normalWorld points from target (c2) toward glove (c1), so targetVel - gloveVel dotted with normalWorld is direct closing speed into target.
+                // Hooks/uppercuts also impart strong tangential shear velocity across the jaw/temple, so blend relative speed when not moving apart.
+                const relVel = targetVel.sub(gloveVel);
+                const closingDot = relVel.dot(normalWorld);
+                const relSpeed = relVel.length();
+                const effSpeed = closingDot >= -0.25
+                    ? Math.max(closingDot, relSpeed * 0.72)
+                    : Math.max(0, relSpeed * 0.35 + closingDot * 0.5);
+                return THREE.MathUtils.clamp(effSpeed, 0, 16);
+            }
+
+            const playerKinematics = makeKinematicsTracker();
+            const oppKinematics = makeKinematicsTracker();
 
             // Physical recoil, guard-push & knockback springs for both fighters
             function makeRecoil() { return { x: 0, z: 0, vx: 0, vz: 0 }; }
@@ -2014,14 +2527,67 @@
                 pelvisDip: 0
             };
 
-            // Opponent fighting AI brain
+            // Opponent fighting AI difficulties & brain
+            const AI_DIFFICULTY_ORDER = ['easy', 'medium', 'hard'];
+            const AI_DIFFICULTIES = {
+                easy: {
+                    label: 'EASY', color: 'text-emerald-300',
+                    speedLight: 1.38, speedHeavy: 1.48,
+                    telLead: 0.145, telJab: 0.125, telCombo: 0.115, telCounter: 0.11,
+                    decBase: 0.72, decJitter: 0.52, decFinish: 0.52, decTired: 1.15,
+                    offenseBase: 0.44, offenseFinish: 0.56, offenseTired: 0.24,
+                    defSkill: 0.48, reactCd: 0.72, counterChance: 0.18,
+                    leapChance: 0.12, angleCutChance: 0.18, staminaFloor: 20,
+                    whiffPunish: false, habitRead: false,
+                    stayDownBase: 0.16, stayDownKd2: 0.34,
+                    maxComboLen: 2
+                },
+                medium: {
+                    label: 'MED', color: 'text-amber-300',
+                    speedLight: 1.10, speedHeavy: 1.18,
+                    telLead: 0.095, telJab: 0.072, telCombo: 0.065, telCounter: 0.055,
+                    decBase: 0.32, decJitter: 0.22, decFinish: 0.24, decTired: 0.72,
+                    offenseBase: 0.72, offenseFinish: 0.84, offenseTired: 0.42,
+                    defSkill: 1.0, reactCd: 0.38, counterChance: 0.62,
+                    leapChance: 0.46, angleCutChance: 0.45, staminaFloor: 26,
+                    whiffPunish: false, habitRead: false,
+                    stayDownBase: 0.05, stayDownKd2: 0.22,
+                    maxComboLen: 3
+                },
+                hard: {
+                    label: 'HARD', color: 'text-rose-400',
+                    speedLight: 0.96, speedHeavy: 1.02,
+                    telLead: 0.060, telJab: 0.048, telCombo: 0.046, telCounter: 0.036,
+                    decBase: 0.38, decJitter: 0.26, decFinish: 0.18, decTired: 0.96,
+                    offenseBase: 0.74, offenseFinish: 0.92, offenseTired: 0.12,
+                    defSkill: 1.32, reactCd: 0.22, counterChance: 0.88,
+                    leapChance: 0.58, angleCutChance: 0.78, staminaFloor: 55,
+                    whiffPunish: true, habitRead: true,
+                    stayDownBase: 0.02, stayDownKd2: 0.12,
+                    maxComboLen: 3
+                }
+            };
+
+            function getAIDiff() {
+                return AI_DIFFICULTIES[opponentAI.difficulty] || AI_DIFFICULTIES.medium;
+            }
+
             const opponentAI = {
-                decisionTimer: 0.90,
+                difficulty: 'medium',
+                decisionTimer: 0.45,
                 comboQueue: [],
                 telegraphTimer: 0,
                 telegraphPunch: null,
                 status: 'READY',
-                reactCooldown: 0.35
+                reactCooldown: 0.25,
+                playerPressure: 0,
+                pressureDecayTimer: 0,
+                counterPending: false,
+                counterKey: null,
+                counterTimer: 0,
+                dashCrossPending: false,
+                whiffCooldown: 0,
+                habits: { straight: 0, hook: 0, upper: 0, body: 0, shellTime: 0, duckTime: 0 }
             };
 
             // Guard-bypass & opening-seeking aim assist (works for both Player & Opponent)
@@ -2179,10 +2745,21 @@
             const oppHpTrailEl = document.getElementById('opp-hp-trail');
             const oppStmFillEl = document.getElementById('opp-stm-fill');
             const oppStmTextEl = document.getElementById('opp-stm-text');
+            const playerInjuriesEl = document.getElementById('player-injuries');
+            const oppInjuriesEl = document.getElementById('opp-injuries');
             const aiStatusPillEl = document.getElementById('ai-status-pill');
             const aiStateEl = document.getElementById('ai-state');
             const damageVignetteEl = document.getElementById('damage-vignette');
             const koOverlayEl = document.getElementById('ko-overlay');
+            const kdOverlayEl = document.getElementById('knockdown-overlay');
+            const kdTitleEl = document.getElementById('kd-title');
+            const kdReasonEl = document.getElementById('kd-reason');
+            const kdCountEl = document.getElementById('kd-count');
+            const kdPromptWrapEl = document.getElementById('kd-prompt-wrap');
+            const kdRecoveryFillEl = document.getElementById('kd-recovery-fill');
+            const kdStatusTextEl = document.getElementById('kd-status-text');
+            const playerKdPipsEl = document.getElementById('player-kd-pips');
+            const oppKdPipsEl = document.getElementById('opp-kd-pips');
             const koTitleEl = document.getElementById('ko-title');
             const koSubtitleEl = document.getElementById('ko-subtitle');
 
@@ -2229,6 +2806,174 @@
                     oppHpFillEl.className = `hp-fill absolute inset-y-0 left-0 ${rPct <= 25 ? 'bg-rose-600' : rPct <= 50 ? 'bg-amber-500' : rightBase}`;
                 }
                 if (oppHpTrailEl) oppHpTrailEl.style.width = `${rPct}%`;
+                updateKnockdownPips();
+            }
+
+            function renderKdPips(el, count, alignRight = false) {
+                if (!el) return;
+                const dots = [];
+                for (let i = 0; i < MAX_KNOCKDOWNS; i++) {
+                    const active = i < count;
+                    const cls = active
+                        ? (count >= 2 ? 'bg-rose-500 border-rose-300 shadow-[0_0_6px_rgba(244,63,94,0.8)]' : 'bg-amber-400 border-amber-200 shadow-[0_0_6px_rgba(251,191,36,0.7)]')
+                        : 'bg-slate-700/90 border-slate-600';
+                    dots.push(`<span class="w-2 h-2 rounded-full border ${cls}"></span>`);
+                }
+                el.innerHTML = alignRight
+                    ? `${dots.join('')}<span class="opacity-70 ml-0.5">KD</span>`
+                    : `<span class="opacity-70 mr-0.5">KD</span>${dots.join('')}`;
+            }
+
+            function updateKnockdownPips() {
+                const isGuest = netMode === 'guest';
+                renderKdPips(playerKdPipsEl, isGuest ? matchState.oppKnockdowns : matchState.playerKnockdowns, false);
+                renderKdPips(oppKdPipsEl, isGuest ? matchState.playerKnockdowns : matchState.oppKnockdowns, true);
+            }
+
+            function updateKnockdownOverlay() {
+                if (!kdOverlayEl) return;
+                if (!knockdown.active || matchState.ko) {
+                    kdOverlayEl.classList.add('hidden');
+                    return;
+                }
+                kdOverlayEl.classList.remove('hidden');
+                const isGuest = netMode === 'guest';
+                const iAmDown = isGuest ? (knockdown.target === 'opponent') : (knockdown.target === 'player');
+                if (kdTitleEl) {
+                    kdTitleEl.textContent = iAmDown ? 'YOU ARE DOWN!' : 'KNOCKDOWN!';
+                    kdTitleEl.className = `text-2xl font-black tracking-wider uppercase ${iAmDown ? 'text-rose-400' : 'text-emerald-400'}`;
+                }
+                if (kdReasonEl) kdReasonEl.textContent = knockdown.reason || '';
+                if (kdCountEl) kdCountEl.textContent = String(Math.max(1, knockdown.count || 1));
+                if (kdPromptWrapEl) kdPromptWrapEl.classList.toggle('hidden', !iAmDown);
+                if (kdRecoveryFillEl) kdRecoveryFillEl.style.width = `${Math.round(THREE.MathUtils.clamp(knockdown.recovery, 0, 1) * 100)}%`;
+                if (kdStatusTextEl) {
+                    kdStatusTextEl.textContent = iAmDown
+                        ? 'Beat the 10-count to stay in the fight'
+                        : (netMode === 'offline' ? 'Opponent is trying to beat the 10-count…' : 'Opponent must beat the 10-count…');
+                }
+            }
+
+            function triggerKnockdown(target, reasonText = null) {
+                if (matchState.ko || knockdown.active) return;
+                if (target === 'player') {
+                    matchState.playerKnockdowns += 1;
+                    matchState.playerHp = 0;
+                } else {
+                    matchState.oppKnockdowns += 1;
+                    matchState.oppHp = 0;
+                }
+                const kdCount = target === 'player' ? matchState.playerKnockdowns : matchState.oppKnockdowns;
+                knockdown.active = true;
+                knockdown.target = target;
+                knockdown.reason = reasonText || `Knockdown ${kdCount}/${MAX_KNOCKDOWNS}`;
+                knockdown.timer = 0;
+                knockdown.count = 1;
+                knockdown.nextCountAt = 0.95;
+                knockdown.recovery = 0;
+                knockdown.isStandingUp = false;
+
+                // AI recovery target count scales with knockdown count, injuries & stamina
+                const aiInj = target === 'player' ? playerInjuries : oppInjuries;
+                const aiStm = target === 'player' ? playerStamina.value : oppStamina.value;
+                const sevCount = ['jaw', 'face', 'ribs', 'body'].filter((z) => getInjuryStage(aiInj, z) === 2).length;
+                const diffCfg = getAIDiff();
+                const stayDownChance = (kdCount === 1 ? diffCfg.stayDownBase : diffCfg.stayDownKd2) + sevCount * 0.07 + (aiStm < 20 ? 0.07 : 0);
+                if (netMode === 'offline' && target === 'opponent' && Math.random() < stayDownChance) {
+                    knockdown.aiTargetCount = 11; // fails to beat 10-count
+                } else {
+                    const baseCount = kdCount === 1 ? 4 + Math.floor(Math.random() * 4) : 6 + Math.floor(Math.random() * 4);
+                    knockdown.aiTargetCount = Math.min(9, baseCount + (sevCount > 0 ? 1 : 0));
+                }
+
+                // Clear active punches & movement
+                Object.assign(punchState, makePunchState());
+                Object.assign(oppPunchState, makePunchState());
+                opponentAI.comboQueue = [];
+                opponentAI.telegraphPunch = null;
+                opponentAI.status = target === 'opponent' ? 'DOWN' : 'WAIT';
+                playerLeap.active = false;
+                oppLeap.active = false;
+                footwork.vel.set(0, 0, 0);
+                if (oppFootwork.vel) oppFootwork.vel.set(0, 0, 0);
+
+                audio.playImpact('HEAD', 1.45);
+                matchState.cameraShake = target === 'player' ? 0.085 : 0.065;
+                flashVignette(target === 'player' ? 'rgba(225, 29, 72, 0.55)' : 'rgba(251, 191, 36, 0.40)', 0.40);
+                updateHealthHUD();
+                updateKnockdownOverlay();
+                if (netMode === 'host' && conn && conn.open) {
+                    sendNet({ type: 'kd', target, reason: knockdown.reason, kdCount });
+                }
+            }
+
+            function finishKnockdownStandup() {
+                const target = knockdown.target;
+                const kdCount = target === 'player' ? matchState.playerKnockdowns : matchState.oppKnockdowns;
+                const hpRestore = Math.round(MAX_HP * (kdCount === 1 ? 0.55 : 0.38));
+                const stmRestore = kdCount === 1 ? 55 : 40;
+                if (target === 'player') {
+                    matchState.playerHp = hpRestore;
+                    matchState.playerHpRegenDelay = 2.0;
+                    playerStamina.value = Math.max(playerStamina.value, stmRestore);
+                } else {
+                    matchState.oppHp = hpRestore;
+                    matchState.oppHpRegenDelay = 2.0;
+                    oppStamina.value = Math.max(oppStamina.value, stmRestore);
+                }
+                knockdown.active = false;
+                knockdown.target = null;
+                knockdown.count = 0;
+                knockdown.recovery = 0;
+                knockdown.fallAnim = 0;
+                knockdown.isStandingUp = false;
+                matchState.getupProtectTimer = 1.4;
+                opponentAI.decisionTimer = 0.75;
+                opponentAI.status = netMode !== 'offline' ? 'PVP' : (matchState.aiEnabled ? 'READY' : 'PAUSED');
+
+                // Reset clean spacing (~1.35 m) facing each other
+                const dir = new THREE.Vector3().subVectors(opponent.root.position, player.root.position).setY(0);
+                const d = dir.length();
+                if (d < 1.32) {
+                    if (d < 1e-4) dir.set(0, 0, -1);
+                    else dir.divideScalar(d);
+                    const mid = new THREE.Vector3().addVectors(player.root.position, opponent.root.position).multiplyScalar(0.5);
+                    player.root.position.set(
+                        THREE.MathUtils.clamp(mid.x - dir.x * 0.68, -2.4, 2.4),
+                        0,
+                        THREE.MathUtils.clamp(mid.z - dir.z * 0.68, -2.4, 2.4)
+                    );
+                    opponent.root.position.set(
+                        THREE.MathUtils.clamp(mid.x + dir.x * 0.68, -2.4, 2.4),
+                        0,
+                        THREE.MathUtils.clamp(mid.z + dir.z * 0.68, -2.4, 2.4)
+                    );
+                }
+                Object.assign(playerRecoil, makeRecoil());
+                Object.assign(oppRecoil, makeRecoil());
+                playerKnockbackVel.set(0, 0, 0);
+                oppKnockbackVel.set(0, 0, 0);
+                updateHealthHUD();
+                updateStaminaHUD();
+                updateKnockdownOverlay();
+                showHitCallout('FIGHT ON!', 'GUARD', target === 'player' ? 'YOU BEAT THE COUNT' : 'OPP BEAT THE COUNT', 0, false, 0, 0);
+                if (netMode === 'host' && conn && conn.open) {
+                    sendNet({ type: 'kd_up', target });
+                }
+            }
+
+            function addGetupMash(who) {
+                if (!knockdown.active || matchState.ko || knockdown.target !== who) return;
+                const kdCount = who === 'player' ? matchState.playerKnockdowns : matchState.oppKnockdowns;
+                const inj = who === 'player' ? playerInjuries : oppInjuries;
+                const sevCount = ['jaw', 'face', 'ribs', 'body'].filter((z) => getInjuryStage(inj, z) === 2).length;
+                const gain = Math.max(0.055, (kdCount === 1 ? 0.115 : 0.088) - sevCount * 0.012);
+                knockdown.recovery = Math.min(1, knockdown.recovery + gain);
+                if (knockdown.recovery >= 1) {
+                    finishKnockdownStandup();
+                } else {
+                    updateKnockdownOverlay();
+                }
             }
 
             function updateStaminaHUD() {
@@ -2267,16 +3012,55 @@
                 damageVignetteEl.style.opacity = '1';
             }
 
-            function computeDamage(punchCfg, target, defenderShellAmt, powerMult = 1.0) {
-                if (target.category === 'GUARD') {
-                    const chipMult = defenderShellAmt > 0.35 ? 0.08 : 0.15;
-                    return Math.max(1, Math.round(punchCfg.damage * chipMult * powerMult));
+            function renderInjuryBadges(el, inj, alignRight = false) {
+                if (!el) return;
+                const tags = [];
+                ['jaw', 'face', 'ribs', 'body'].forEach((zone) => {
+                    const stg = getInjuryStage(inj, zone);
+                    if (stg > 0) {
+                        const def = INJURY_DEFS[zone];
+                        const cls = stg === 2
+                            ? 'bg-rose-500/25 border-rose-400/70 text-rose-200'
+                            : 'bg-amber-500/20 border-amber-400/60 text-amber-200';
+                        tags.push(`<span class="px-1.5 py-0.5 rounded border ${cls}">${stg === 2 ? def.s2Label : def.s1Label}</span>`);
+                    }
+                });
+                if (tags.length === 0) {
+                    const anyDmg = inj.jaw + inj.face + inj.ribs + inj.body;
+                    if (anyDmg > 8) {
+                        el.innerHTML = `<span class="opacity-80 font-mono text-slate-300">DMG ${Math.round(inj.jaw)}J/${Math.round(inj.face)}F/${Math.round(inj.ribs)}R/${Math.round(inj.body)}G</span>`;
+                    } else {
+                        el.innerHTML = `<span class="opacity-60">NO INJURIES</span>`;
+                    }
+                } else {
+                    el.innerHTML = tags.join('');
                 }
-                const mult = ZONE_DAMAGE_MULT[target.id] ?? (target.category === 'HEAD' ? 1.0 : target.category === 'BODY' ? 0.95 : 0.5);
-                return Math.max(1, Math.round(punchCfg.damage * mult * powerMult));
+                el.className = `flex flex-wrap ${alignRight ? 'justify-end' : 'justify-start'} gap-1 mt-1 min-h-[14px] text-[9px] font-bold tracking-wide text-slate-400`;
             }
 
-            function triggerKO(winner) {
+            function updateInjuryHUD() {
+                const isGuest = netMode === 'guest';
+                renderInjuryBadges(playerInjuriesEl, isGuest ? oppInjuries : playerInjuries, false);
+                renderInjuryBadges(oppInjuriesEl, isGuest ? playerInjuries : oppInjuries, true);
+                player.updateInjuryVisuals(playerInjuries);
+                opponent.updateInjuryVisuals(oppInjuries);
+            }
+
+            function computeDamage(punchCfg, target, defenderShellAmt, powerMult = 1.0, defInjuries = null, velMult = 1.0) {
+                const effPower = (0.72 + 0.28 * powerMult) * THREE.MathUtils.clamp(velMult, 0.35, 1.85);
+                if (target.category === 'GUARD') {
+                    const chipMult = defenderShellAmt > 0.35 ? 0.08 : 0.15;
+                    return Math.max(1, Math.round(punchCfg.damage * chipMult * effPower));
+                }
+                const mult = ZONE_DAMAGE_MULT[target.id] ?? (target.category === 'HEAD' ? 1.0 : target.category === 'BODY' ? 0.95 : 0.5);
+                const injMult = defInjuries ? getInjuryDamageMult(defInjuries, target.id) : 1.0;
+                return Math.max(1, Math.round(punchCfg.damage * mult * effPower * injMult));
+            }
+
+            function triggerKO(winner, reasonText = null) {
+                knockdown.active = false;
+                knockdown.target = null;
+                kdOverlayEl?.classList.add('hidden');
                 matchState.ko = true;
                 matchState.winner = winner;
                 opponentAI.status = 'KO';
@@ -2293,10 +3077,10 @@
                     koTitleEl.className = `text-3xl font-black tracking-wider uppercase ${iWon ? 'text-emerald-400' : 'text-rose-400'}`;
                 }
                 if (koSubtitleEl) {
-                    koSubtitleEl.textContent = iWon ? 'You knocked out your opponent' : 'You were knocked out';
+                    koSubtitleEl.textContent = reasonText || (iWon ? 'You knocked out your opponent' : 'You were knocked out');
                 }
                 if (netMode === 'host' && conn && conn.open) {
-                    sendNet({ type: 'ko', winner, stats: matchState.stats });
+                    sendNet({ type: 'ko', winner, reasonText, stats: matchState.stats });
                 }
                 document.getElementById('stat-p-hits').textContent = String(matchState.stats.pHits);
                 document.getElementById('stat-p-blocks').textContent = String(matchState.stats.pBlocks);
@@ -2307,9 +3091,44 @@
                 koOverlayEl?.classList.remove('hidden');
             }
 
+            function safeNum(v, fallback = 0) {
+                return (typeof v === 'number' && Number.isFinite(v)) ? v : fallback;
+            }
+
+            function clampFighterSeparation(moverRig, anchorRig, minDist = 0.74) {
+                let dx = moverRig.root.position.x - anchorRig.root.position.x;
+                let dz = moverRig.root.position.z - anchorRig.root.position.z;
+                let d = Math.hypot(dx, dz);
+                if (!Number.isFinite(dx) || !Number.isFinite(dz) || d < 1e-4) {
+                    const fallbackAng = anchorRig.root.rotation.y || 0;
+                    dx = -Math.sin(fallbackAng);
+                    dz = -Math.cos(fallbackAng);
+                    d = 1;
+                }
+                if (d < minDist) {
+                    const inv = minDist / d;
+                    moverRig.root.position.x = THREE.MathUtils.clamp(anchorRig.root.position.x + dx * inv, -2.52, 2.52);
+                    moverRig.root.position.z = THREE.MathUtils.clamp(anchorRig.root.position.z + dz * inv, -2.52, 2.52);
+                }
+            }
+
             function resetMatch() {
                 matchState.playerHp = MAX_HP;
                 matchState.oppHp = MAX_HP;
+                matchState.playerHpRegenDelay = 0;
+                matchState.oppHpRegenDelay = 0;
+                matchState.playerKnockdowns = 0;
+                matchState.oppKnockdowns = 0;
+                matchState.getupProtectTimer = 0;
+                knockdown.active = false;
+                knockdown.target = null;
+                knockdown.reason = '';
+                knockdown.timer = 0;
+                knockdown.count = 0;
+                knockdown.recovery = 0;
+                knockdown.fallAnim = 0;
+                knockdown.isStandingUp = false;
+                kdOverlayEl?.classList.add('hidden');
                 matchState.ko = false;
                 matchState.winner = null;
                 matchState.cameraShake = 0;
@@ -2322,11 +3141,19 @@
                 player.root.rotation.y = 0;
                 opponent.root.position.set(0, 0, -0.72);
                 opponent.root.rotation.y = Math.PI;
+                if (typeof guestTargetState !== 'undefined') {
+                    guestTargetState.p = null;
+                    guestTargetState.o = null;
+                    guestTargetState.snapNext = true;
+                }
 
                 Object.assign(punchState, makePunchState());
                 Object.assign(oppPunchState, makePunchState());
                 Object.assign(playerStamina, makeStaminaState());
                 Object.assign(oppStamina, makeStaminaState());
+                Object.assign(playerInjuries, makeInjuryState());
+                Object.assign(oppInjuries, makeInjuryState());
+                bleedTickTimer = 0;
                 Object.assign(playerRecoil, makeRecoil());
                 Object.assign(oppRecoil, makeRecoil());
                 playerGuardPush.left.set(0, 0, 0); playerGuardPush.right.set(0, 0, 0);
@@ -2335,18 +3162,28 @@
                 oppGuardPush.vLeft.set(0, 0, 0); oppGuardPush.vRight.set(0, 0, 0);
                 playerKnockbackVel.set(0, 0, 0);
                 oppKnockbackVel.set(0, 0, 0);
+                resetKinematicsTracker(playerKinematics);
+                resetKinematicsTracker(oppKinematics);
 
                 oppSlipState.left = 0; oppSlipState.right = 0; oppSlipState.timer = 0; oppSlipState.dir = 0;
                 oppDefenseState.shell = 0; oppDefenseState.shellTimer = 0;
                 oppDefenseState.levelChange = 0; oppDefenseState.levelTimer = 0;
                 oppFootwork.active = false; oppFootwork.cooldown = 0.25;
                 oppFootwork.leftFootOffset.set(0, 0, 0); oppFootwork.rightFootOffset.set(0, 0, 0); oppFootwork.pelvisDip = 0;
-                opponentAI.decisionTimer = 0.85;
+                opponentAI.decisionTimer = 0.45;
                 opponentAI.comboQueue = [];
                 opponentAI.telegraphTimer = 0;
                 opponentAI.telegraphPunch = null;
                 opponentAI.status = netMode !== 'offline' ? 'ONLINE' : (matchState.aiEnabled ? 'READY' : 'PAUSED');
-                opponentAI.reactCooldown = 0.35;
+                opponentAI.reactCooldown = 0.25;
+                opponentAI.playerPressure = 0;
+                opponentAI.pressureDecayTimer = 0;
+                opponentAI.counterPending = false;
+                opponentAI.counterKey = null;
+                opponentAI.counterTimer = 0;
+                opponentAI.dashCrossPending = false;
+                opponentAI.whiffCooldown = 0;
+                opponentAI.habits = { straight: 0, hook: 0, upper: 0, body: 0, shellTime: 0, duckTime: 0 };
                 oppFootwork.vel = oppFootwork.vel || new THREE.Vector3();
                 oppFootwork.vel.set(0, 0, 0);
                 oppFootwork.stridePhase = 0;
@@ -2369,6 +3206,7 @@
 
                 updateHealthHUD();
                 updateStaminaHUD();
+                updateInjuryHUD();
             }
 
             // Hit Callout Banner
@@ -2376,17 +3214,18 @@
             const hitZoneTextEl = document.getElementById('hit-zone-text');
             const hitSubTextEl = document.getElementById('hit-sub-text');
 
-            function showHitCallout(zoneLabel, category, punchLabel, dmg = 0, isFromOpponent = false, stmDrain = 0) {
+            function showHitCallout(zoneLabel, category, punchLabel, dmg = 0, isFromOpponent = false, stmDrain = 0, velMs = 0) {
                 if (!hitCalloutEl) return;
                 const dmgTag = dmg > 0 ? ` -${dmg}` : '';
                 const stmTag = stmDrain > 0 ? ` • -${stmDrain} STM` : '';
+                const velTag = (velMs > 0 && (category === 'HEAD' || category === 'BODY')) ? ` • ${velMs.toFixed(1)} m/s` : '';
                 if (isFromOpponent) {
                     const colorClass =
                         category === 'GUARD' ? 'text-sky-300' :
                         category === 'HEAD' || category === 'BODY' ? 'text-rose-500' : 'text-amber-300';
                     hitZoneTextEl.className = `text-lg sm:text-2xl font-black tracking-wide uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] ${colorClass}`;
                     hitZoneTextEl.textContent = category === 'GUARD' ? `YOU BLOCKED${dmgTag}` : `HIT! ${zoneLabel}${dmgTag}`;
-                    hitSubTextEl.textContent = `OPP ${punchLabel}${stmTag}`;
+                    hitSubTextEl.textContent = `OPP ${punchLabel}${velTag}${stmTag}`;
                 } else {
                     const colorClass =
                         category === 'HEAD' ? 'text-rose-400' :
@@ -2394,7 +3233,7 @@
                         category === 'GUARD' ? 'text-sky-300' : 'text-slate-300';
                     hitZoneTextEl.className = `text-lg sm:text-2xl font-black tracking-wide uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] ${colorClass}`;
                     hitZoneTextEl.textContent = category === 'GUARD' ? `BLOCKED • ${zoneLabel}${dmgTag}` : `${zoneLabel}${dmgTag}`;
-                    hitSubTextEl.textContent = `${punchLabel}${stmTag}`;
+                    hitSubTextEl.textContent = `${punchLabel}${velTag}${stmTag}`;
                 }
 
                 hitCalloutEl.classList.remove('hit-pop-anim');
@@ -2406,15 +3245,16 @@
                 const cfg = PUNCH_CONFIG[punchKey];
                 if (!cfg) return;
 
-                // Evaluate fatigue BEFORE deducting this punch's cost so tired punches progressively slow/weaken/drift
-                const fatigueInfo = staminaState ? getFatigueFactors(staminaState.value) : { speedMult: 1.0, powerMult: 1.0, aimScale: 1.0, jitterX: 0, jitterY: 0 };
+                // Evaluate fatigue BEFORE deducting this punch's cost so tired punches progressively slow/delay/weaken/drift
+                const fatigueInfo = staminaState ? getFatigueFactors(staminaState.value) : { speedMult: 1.0, startupDelay: 0, powerMult: 1.0, aimScale: 1.0, jitterX: 0, jitterY: 0 };
                 if (staminaState) {
                     applyPunchStaminaCost(staminaState, punchKey);
                 }
 
                 state.active = punchKey;
                 state.queued = null;
-                state.phase = 'extend';
+                state.windupDur = fatigueInfo.startupDelay || 0;
+                state.phase = state.windupDur > 0.005 ? 'windup' : 'extend';
                 state.phaseTimer = 0;
                 state.progress = 0;
                 state.prevProgress = 0;
@@ -2438,11 +3278,13 @@
                 state.aimTarget = rawAim;
                 state.deflectionLeft.set(0, 0, 0);
                 state.deflectionRight.set(0, 0, 0);
-                audio.playWhoosh(cfg.heavy);
+                if (state.phase === 'extend') {
+                    audio.playWhoosh(cfg.heavy);
+                }
             }
 
             function triggerPunch(punchKey) {
-                if (matchState.ko) return;
+                if (matchState.ko || knockdown.active) return;
                 const cfg = PUNCH_CONFIG[punchKey];
                 if (!cfg) return;
                 if (punchState.active) {
@@ -2451,29 +3293,136 @@
                 }
                 startPunchOnState(punchState, punchKey, player, opponent, 1.0, playerStamina);
 
-                // Give the AI a fair chance to react defensively (shell or slip)
-                if (matchState.aiEnabled && opponentAI.reactCooldown <= 0 && oppPunchState.active === null && !opponentAI.telegraphPunch) {
+                // Smart punch-aware reactive defense + habit tracking + pull/slip counters (scales with AI difficulty & stamina)
+                if (matchState.aiEnabled && netMode === 'offline') {
+                    const diff = getAIDiff();
+                    const isStraight = punchKey === 'jab' || punchKey === 'cross';
+                    const isHook = punchKey === 'leftHook' || punchKey === 'rightHook';
+                    const isUpper = punchKey === 'leftUpper' || punchKey === 'rightUpper';
+                    const isBody = punchKey.startsWith('body');
+                    if (isStraight) opponentAI.habits.straight += 1;
+                    else if (isHook) opponentAI.habits.hook += 1;
+                    else if (isUpper) opponentAI.habits.upper += 1;
+                    else if (isBody) opponentAI.habits.body += 1;
+
+                    opponentAI.playerPressure = Math.min(6, opponentAI.playerPressure + 1);
+                    opponentAI.pressureDecayTimer = 1.25;
                     const dist = player.root.position.distanceTo(opponent.root.position);
-                    if (dist < 1.55) {
+                    const aiTired = oppStamina.value < Math.min(26, diff.staminaFloor);
+                    if (dist < 1.66 && opponentAI.reactCooldown <= 0 && !oppPunchState.active) {
                         const r = Math.random();
-                        const isStraight = punchKey === 'jab' || punchKey === 'cross';
-                        if (isStraight && r < 0.24) {
-                            oppSlipState.dir = Math.random() < 0.5 ? -1 : 1;
-                            oppSlipState.timer = 0.34;
-                            opponentAI.reactCooldown = 0.85;
-                            opponentAI.status = 'SLIPPING';
-                        } else if (r < 0.44) {
-                            oppDefenseState.shellTimer = 0.48;
-                            opponentAI.reactCooldown = 0.90;
-                            opponentAI.status = 'SHELLING';
-                        } else {
-                            opponentAI.reactCooldown = 0.45;
+                        const highPressure = opponentAI.playerPressure >= 3;
+                        const totalH = Math.max(1, opponentAI.habits.straight + opponentAI.habits.hook + opponentAI.habits.upper + opponentAI.habits.body);
+                        const habitBoost = diff.habitRead
+                            ? ((isStraight ? opponentAI.habits.straight : isHook ? opponentAI.habits.hook : isUpper ? opponentAI.habits.upper : opponentAI.habits.body) / totalH) * 0.25
+                            : 0;
+                        const defSkill = (aiTired ? 0.62 : 1.0) * (diff.defSkill + habitBoost);
+                        const cChance = aiTired ? diff.counterChance * 0.45 : diff.counterChance;
+                        const rCd = diff.reactCd;
+
+                        if (isStraight) {
+                            if (r < 0.34 * defSkill) {
+                                oppSlipState.dir = punchKey === 'jab' ? (Math.random() < 0.72 ? 1 : -1) : (Math.random() < 0.72 ? -1 : 1);
+                                oppSlipState.timer = 0.32;
+                                opponentAI.telegraphPunch = null;
+                                opponentAI.reactCooldown = rCd;
+                                opponentAI.status = 'SLIPPING';
+                                if (Math.random() < cChance) {
+                                    opponentAI.counterPending = true;
+                                    opponentAI.counterKey = punchKey === 'jab' ? (Math.random() < 0.65 ? 'cross' : 'leftHook') : (Math.random() < 0.6 ? 'leftHook' : 'rightUpper');
+                                    opponentAI.counterTimer = diff.label === 'HARD' ? 0.11 : 0.17;
+                                }
+                            } else if (r < 0.62 * defSkill) {
+                                oppDefenseState.shellTimer = highPressure ? 0.56 : 0.40;
+                                opponentAI.telegraphPunch = null;
+                                opponentAI.reactCooldown = rCd * 1.08;
+                                opponentAI.status = 'SHELLING';
+                            } else if (r < 0.72 * defSkill) {
+                                oppDefenseState.levelTimer = 0.34;
+                                opponentAI.reactCooldown = rCd;
+                                opponentAI.status = 'DUCKING';
+                                if (Math.random() < cChance) {
+                                    opponentAI.counterPending = true;
+                                    opponentAI.counterKey = 'bodyCross';
+                                    opponentAI.counterTimer = diff.label === 'HARD' ? 0.12 : 0.18;
+                                }
+                            } else {
+                                opponentAI.reactCooldown = rCd * 0.78;
+                            }
+                        } else if (isHook) {
+                            if (r < 0.30 * defSkill) {
+                                oppDefenseState.levelTimer = 0.36;
+                                opponentAI.telegraphPunch = null;
+                                opponentAI.reactCooldown = rCd;
+                                opponentAI.status = 'DUCKING';
+                                if (Math.random() < cChance) {
+                                    opponentAI.counterPending = true;
+                                    opponentAI.counterKey = punchKey === 'leftHook' ? 'rightUpper' : 'leftUpper';
+                                    opponentAI.counterTimer = diff.label === 'HARD' ? 0.11 : 0.18;
+                                }
+                            } else if (r < 0.64 * defSkill) {
+                                oppDefenseState.shellTimer = highPressure ? 0.58 : 0.44;
+                                opponentAI.telegraphPunch = null;
+                                opponentAI.reactCooldown = rCd * 1.08;
+                                opponentAI.status = 'SHELLING';
+                            } else if (highPressure && r < 0.86 && !oppLeap.active && oppLeap.cooldown <= 0 && !aiTired && Math.random() < diff.angleCutChance) {
+                                startOppLeap(Math.random() < 0.5 ? 'left' : 'right');
+                                opponentAI.reactCooldown = rCd * 1.25;
+                                opponentAI.status = 'ANGLING';
+                            } else {
+                                opponentAI.reactCooldown = rCd * 0.8;
+                            }
+                        } else if (isUpper) {
+                            if (r < 0.34 * defSkill) {
+                                oppDefenseState.shellTimer = 0.42;
+                                opponentAI.telegraphPunch = null;
+                                opponentAI.reactCooldown = rCd * 1.08;
+                                opponentAI.status = 'SHELLING';
+                            } else if (r < 0.58 * defSkill && !oppLeap.active && oppLeap.cooldown <= 0) {
+                                startOppLeap('back');
+                                opponentAI.telegraphPunch = null;
+                                opponentAI.reactCooldown = rCd * 1.2;
+                                opponentAI.status = 'EVADING';
+                                if (diff.whiffPunish && !aiTired && Math.random() < 0.72) {
+                                    opponentAI.counterPending = true;
+                                    opponentAI.counterKey = 'cross';
+                                    opponentAI.counterTimer = 0.22;
+                                }
+                            } else if (r < 0.72 * defSkill) {
+                                oppSlipState.dir = Math.random() < 0.5 ? -1 : 1;
+                                oppSlipState.timer = 0.28;
+                                opponentAI.reactCooldown = rCd;
+                                opponentAI.status = 'SLIPPING';
+                            } else {
+                                opponentAI.reactCooldown = rCd * 0.8;
+                            }
+                        } else if (isBody) {
+                            if (r < 0.30 * defSkill) {
+                                oppDefenseState.levelTimer = 0.34;
+                                oppDefenseState.shellTimer = 0.30;
+                                opponentAI.reactCooldown = rCd;
+                                opponentAI.status = 'BLOCKING';
+                                if (Math.random() < cChance) {
+                                    opponentAI.counterPending = true;
+                                    opponentAI.counterKey = Math.random() < 0.5 ? 'leftUpper' : 'rightUpper';
+                                    opponentAI.counterTimer = diff.label === 'HARD' ? 0.11 : 0.16;
+                                }
+                            } else if (r < 0.54 * defSkill) {
+                                oppDefenseState.shellTimer = 0.38;
+                                opponentAI.reactCooldown = rCd;
+                                opponentAI.status = 'SHELLING';
+                            } else {
+                                opponentAI.reactCooldown = rCd * 0.8;
+                            }
                         }
                     }
                 }
             }
 
             function buildPlayerPoseParams(elapsedSec, closeRangeVal) {
+                const pDown = (matchState.ko && matchState.winner === 'opponent')
+                    ? 1
+                    : (knockdown.active && knockdown.target === 'player' ? knockdown.fallAnim : 0);
                 const p = {
                     idlePhase: elapsedSec,
                     closeRange: closeRangeVal,
@@ -2481,11 +3430,11 @@
                     slipRight: slipState.right,
                     shell: defenseState.shell,
                     levelChange: defenseState.levelChange,
-                    recoilX: playerRecoil.x + (matchState.ko && matchState.winner === 'opponent' ? 0.65 : 0),
+                    recoilX: playerRecoil.x + pDown * 0.72,
                     recoilZ: playerRecoil.z,
                     guardPushLeft: playerGuardPush.left,
                     guardPushRight: playerGuardPush.right,
-                    pelvisDip: footwork.pelvisDip + (matchState.ko && matchState.winner === 'opponent' ? -0.18 : 0),
+                    pelvisDip: footwork.pelvisDip + pDown * -0.32,
                     leftFootOffset: footwork.leftFootOffset,
                     rightFootOffset: footwork.rightFootOffset,
                     aimTarget: punchState.aimTarget,
@@ -2499,6 +3448,9 @@
             }
 
             function buildOpponentPoseParams(elapsedSec, closeRangeVal) {
+                const oDown = (matchState.ko && matchState.winner === 'player')
+                    ? 1
+                    : (knockdown.active && knockdown.target === 'opponent' ? knockdown.fallAnim : 0);
                 const p = {
                     idlePhase: elapsedSec + 1.4,
                     closeRange: closeRangeVal,
@@ -2506,11 +3458,11 @@
                     slipRight: oppSlipState.right,
                     shell: oppDefenseState.shell,
                     levelChange: oppDefenseState.levelChange,
-                    recoilX: oppRecoil.x + (matchState.ko && matchState.winner === 'player' ? 0.65 : 0),
+                    recoilX: oppRecoil.x + oDown * 0.72,
                     recoilZ: oppRecoil.z,
                     guardPushLeft: oppGuardPush.left,
                     guardPushRight: oppGuardPush.right,
-                    pelvisDip: oppFootwork.pelvisDip + (matchState.ko && matchState.winner === 'player' ? -0.18 : 0),
+                    pelvisDip: oppFootwork.pelvisDip + oDown * -0.32,
                     leftFootOffset: oppFootwork.leftFootOffset,
                     rightFootOffset: oppFootwork.rightFootOffset,
                     aimTarget: oppPunchState.aimTarget,
@@ -2596,7 +3548,7 @@
                         return;
                     }
                     playerLeap.targetPos.copy(target);
-                    spendMovementStamina(playerStamina, LEAP_FWD_STAMINA_COST, 0.34);
+                    spendMovementStamina(playerStamina, LEAP_FWD_STAMINA_COST, 0.34, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left');
                     footwork.stateLabel = kind === 'fwd' ? 'LEAP IN' : 'LEAP OUT';
                 } else {
                     // Lateral explosive leap to cut an angle around the opponent
@@ -2619,7 +3571,7 @@
                     );
                     const angleSign = testDelta.dot(desiredDir) >= 0 ? 1 : -1;
                     playerLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(52);
-                    spendMovementStamina(playerStamina, LEAP_ANGLE_STAMINA_COST, 0.38);
+                    spendMovementStamina(playerStamina, LEAP_ANGLE_STAMINA_COST, 0.38, `leap_${kind}`, kind);
                     footwork.stateLabel = kind === 'left' ? 'ANGLE LEFT' : 'ANGLE RIGHT';
                 }
 
@@ -2660,6 +3612,25 @@
                 }
             }
 
+            const diffStateEl = document.getElementById('diff-state');
+
+            function updateDifficultyUI() {
+                const d = getAIDiff();
+                if (diffStateEl) {
+                    diffStateEl.textContent = d.label;
+                    diffStateEl.className = d.color;
+                }
+            }
+
+            function cycleDifficulty() {
+                const idx = AI_DIFFICULTY_ORDER.indexOf(opponentAI.difficulty);
+                opponentAI.difficulty = AI_DIFFICULTY_ORDER[(idx + 1) % AI_DIFFICULTY_ORDER.length];
+                updateDifficultyUI();
+                opponentAI.decisionTimer = 0.25;
+                opponentAI.comboQueue = [];
+                opponentAI.telegraphPunch = null;
+            }
+
             function toggleAI() {
                 if (netMode !== 'offline') return;
                 matchState.aiEnabled = !matchState.aiEnabled;
@@ -2688,7 +3659,7 @@
             let netPingMs = null;
 
             const remoteHeld = { up: false, down: false, left: false, right: false, shell: false, level: false };
-            const guestTargetState = { p: null, o: null };
+            const guestTargetState = { p: null, o: null, snapNext: true };
 
             const oppLeap = {
                 active: false,
@@ -2771,7 +3742,7 @@
                         return;
                     }
                     oppLeap.targetPos.copy(target);
-                    spendMovementStamina(oppStamina, LEAP_FWD_STAMINA_COST, 0.34);
+                    spendMovementStamina(oppStamina, LEAP_FWD_STAMINA_COST, 0.34, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left');
                 } else {
                     oppLeap.duration = 0.27;
                     oppLeap.pushFoot = kind === 'left' ? 'right' : 'left';
@@ -2790,7 +3761,7 @@
                     );
                     const angleSign = testDelta.dot(desiredDir) >= 0 ? 1 : -1;
                     oppLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(52);
-                    spendMovementStamina(oppStamina, LEAP_ANGLE_STAMINA_COST, 0.38);
+                    spendMovementStamina(oppStamina, LEAP_ANGLE_STAMINA_COST, 0.38, `leap_${kind}`, kind);
                     footwork.turnDelay = 0; // opponent took an angle on host!
                 }
                 audio.playWhoosh(false);
@@ -2819,48 +3790,82 @@
                         } else if (msg.action === 'slip' && !matchState.ko) {
                             oppSlipState.dir = msg.dir === 'left' ? -1 : 1;
                             oppSlipState.timer = 0.28;
-                            spendMovementStamina(oppStamina, SLIP_STAMINA_COST, 0.14);
+                            spendMovementStamina(oppStamina, SLIP_STAMINA_COST, 0.14, `slip_${msg.dir}`, msg.dir);
                             audio.playWhoosh(false);
                         } else if (msg.action === 'level' && !matchState.ko) {
                             oppDefenseState.levelTimer = Math.max(oppDefenseState.levelTimer, 0.22);
-                            spendMovementStamina(oppStamina, LEVEL_STAMINA_COST, 0.12);
+                            spendMovementStamina(oppStamina, LEVEL_STAMINA_COST, 0.12, 'level', null);
                             audio.playWhoosh(false);
-                        } else if (msg.action === 'leap' && !matchState.ko) {
+                        } else if (msg.action === 'leap' && !matchState.ko && !knockdown.active) {
                             startOppLeap(msg.kind);
+                        } else if (msg.action === 'getup') {
+                            addGetupMash('opponent');
                         } else if (msg.action === 'rematch') {
                             resetMatch();
                             sendNet({ type: 'rematch' });
                         }
                     }
                 } else if (netMode === 'guest') {
-                    if (msg.type === 'state') {
+                    if (msg.type === 'state' && msg.p && msg.o) {
                         guestTargetState.p = msg.p;
                         guestTargetState.o = msg.o;
-                        matchState.playerHp = msg.p.hp;
-                        matchState.oppHp = msg.o.hp;
-                        playerStamina.value = msg.p.stm;
-                        oppStamina.value = msg.o.stm;
-                        matchState.ko = msg.ko;
-                        matchState.winner = msg.winner;
+                        matchState.playerHp = safeNum(msg.p.hp, matchState.playerHp);
+                        matchState.oppHp = safeNum(msg.o.hp, matchState.oppHp);
+                        playerStamina.value = safeNum(msg.p.stm, playerStamina.value);
+                        oppStamina.value = safeNum(msg.o.stm, oppStamina.value);
+                        if (msg.p.inj) Object.assign(playerInjuries, msg.p.inj);
+                        if (msg.o.inj) Object.assign(oppInjuries, msg.o.inj);
+                        matchState.ko = Boolean(msg.ko);
+                        matchState.winner = msg.winner || null;
+                        if (typeof msg.pkd === 'number') matchState.playerKnockdowns = msg.pkd;
+                        if (typeof msg.okd === 'number') matchState.oppKnockdowns = msg.okd;
+                        if (msg.kd) {
+                            knockdown.active = Boolean(msg.kd.active);
+                            knockdown.target = msg.kd.target || null;
+                            knockdown.count = safeNum(msg.kd.count, 1);
+                            knockdown.recovery = safeNum(msg.kd.rec, 0);
+                            knockdown.reason = msg.kd.reason || '';
+                            knockdown.fallAnim = safeNum(msg.kd.fall, 1);
+                        }
                         updateHealthHUD();
                         updateStaminaHUD();
+                        updateInjuryHUD();
+                        updateKnockdownOverlay();
+                    } else if (msg.type === 'kd') {
+                        knockdown.active = true;
+                        knockdown.target = msg.target;
+                        knockdown.reason = msg.reason || '';
+                        knockdown.count = 1;
+                        knockdown.recovery = 0;
+                        knockdown.fallAnim = 0.25;
+                        audio.playImpact('HEAD', 1.45);
+                        matchState.cameraShake = msg.target === 'opponent' ? 0.085 : 0.065;
+                        flashVignette(msg.target === 'opponent' ? 'rgba(225, 29, 72, 0.55)' : 'rgba(251, 191, 36, 0.40)', 0.40);
+                        updateKnockdownOverlay();
+                    } else if (msg.type === 'kd_up') {
+                        knockdown.active = false;
+                        knockdown.target = null;
+                        knockdown.fallAnim = 0;
+                        updateKnockdownOverlay();
+                        showHitCallout('FIGHT ON!', 'GUARD', msg.target === 'opponent' ? 'YOU BEAT THE COUNT' : 'OPP BEAT THE COUNT', 0, false, 0, 0);
                     } else if (msg.type === 'hit') {
                         const isFromMe = msg.attacker === 'guest';
                         const isClean = msg.category === 'HEAD' || msg.category === 'BODY';
-                        audio.playImpact(msg.category, msg.heavy ? 1.15 : 0.88);
-                        if (!isFromMe) {
-                            if (isClean) {
-                                matchState.cameraShake = Math.min(0.065, msg.heavy ? 0.052 : 0.030);
-                                flashVignette(msg.heavy ? 'rgba(225, 29, 72, 0.55)' : 'rgba(244, 63, 94, 0.35)', 0.28);
+                        audio.playImpact(msg.category, msg.flashKO ? 1.6 : (msg.heavy ? 1.15 : 0.88));
+                        if (!isFromMe || msg.flashKO) {
+                            if (isClean || msg.flashKO) {
+                                matchState.cameraShake = msg.flashKO ? 0.095 : Math.min(0.065, msg.heavy ? 0.052 : 0.030);
+                                flashVignette(msg.flashKO ? 'rgba(255, 255, 255, 0.55)' : (msg.heavy ? 'rgba(225, 29, 72, 0.55)' : 'rgba(244, 63, 94, 0.35)'), msg.flashKO ? 0.45 : 0.28);
                             } else if (msg.category === 'GUARD') {
                                 matchState.cameraShake = Math.min(0.025, 0.016);
                                 flashVignette('rgba(56, 189, 248, 0.28)', 0.16);
                             }
                         }
-                        showHitCallout(msg.label, msg.category, msg.punchLabel, msg.dmg, !isFromMe, msg.stmDrain);
+                        const labelTxt = msg.flashKO ? 'KO!' : (msg.newInjury ? `${msg.newInjury}!` : msg.label);
+                        showHitCallout(labelTxt, msg.category, msg.punchLabel, msg.dmg, !isFromMe, msg.stmDrain, msg.velMs || 0);
                     } else if (msg.type === 'ko') {
                         matchState.stats = msg.stats || matchState.stats;
-                        triggerKO(msg.winner);
+                        triggerKO(msg.winner, msg.reasonText || null);
                     } else if (msg.type === 'rematch') {
                         resetMatch();
                     }
@@ -3012,6 +4017,7 @@
             });
 
             document.getElementById('btn-ai')?.addEventListener('click', toggleAI);
+            document.getElementById('btn-diff')?.addEventListener('click', cycleDifficulty);
             document.getElementById('btn-camera')?.addEventListener('click', cycleCamera);
             document.getElementById('btn-hitboxes')?.addEventListener('click', toggleHitboxes);
             document.getElementById('btn-rematch')?.addEventListener('click', () => {
@@ -3054,12 +4060,12 @@
             };
 
             const KEY_TO_PUNCH = {
-                KeyW: 'jab',
-                KeyE: 'cross',
-                KeyQ: 'leftHook',
-                KeyR: 'rightHook',
-                KeyS: 'leftUpper',
-                KeyD: 'rightUpper',
+                KeyS: 'jab',
+                KeyD: 'cross',
+                KeyW: 'leftHook',
+                KeyE: 'rightHook',
+                KeyQ: 'leftUpper',
+                KeyR: 'rightUpper',
                 KeyX: 'bodyJab',
                 KeyC: 'bodyCross',
                 KeyZ: 'bodyLeftHook',
@@ -3079,7 +4085,7 @@
                             } else {
                                 slipState.leftMinTimer = 0.22;
                                 slipState.rightMinTimer = 0;
-                                spendMovementStamina(playerStamina, SLIP_STAMINA_COST, 0.14);
+                                spendMovementStamina(playerStamina, SLIP_STAMINA_COST, 0.14, 'slip_left', 'left');
                                 audio.playWhoosh(false);
                             }
                         } else if (e.code === 'KeyF') {
@@ -3088,7 +4094,7 @@
                             } else {
                                 slipState.rightMinTimer = 0.22;
                                 slipState.leftMinTimer = 0;
-                                spendMovementStamina(playerStamina, SLIP_STAMINA_COST, 0.14);
+                                spendMovementStamina(playerStamina, SLIP_STAMINA_COST, 0.14, 'slip_right', 'right');
                                 audio.playWhoosh(false);
                             }
                         } else if (e.code === 'KeyT') {
@@ -3098,7 +4104,7 @@
                                 sendNet({ type: 'event', action: 'level' });
                             } else {
                                 defenseState.levelChangeMinTimer = 0.22;
-                                spendMovementStamina(playerStamina, LEVEL_STAMINA_COST, 0.12);
+                                spendMovementStamina(playerStamina, LEVEL_STAMINA_COST, 0.12, 'level', null);
                                 audio.playWhoosh(false);
                             }
                         } else if (e.code in lastArrowTapMs) {
@@ -3117,6 +4123,16 @@
                     return;
                 }
                 if (e.repeat) return;
+
+                if (knockdown.active && e.code === 'Space') {
+                    e.preventDefault();
+                    if (netMode === 'guest') {
+                        if (knockdown.target === 'opponent') sendNet({ type: 'event', action: 'getup' });
+                    } else if (knockdown.target === 'player') {
+                        addGetupMash('player');
+                    }
+                    return;
+                }
 
                 if (matchState.ko && (e.code === 'Space' || e.code === 'Enter')) {
                     e.preventDefault();
@@ -3145,6 +4161,9 @@
                 } else if (e.code === 'KeyP') {
                     e.preventDefault();
                     toggleAI();
+                } else if (e.code === 'KeyO') {
+                    e.preventDefault();
+                    cycleDifficulty();
                 } else if (e.code === 'KeyM') {
                     e.preventDefault();
                     toggleNetPanel();
@@ -3250,35 +4269,81 @@
                     if (guestTargetState.p && guestTargetState.o) {
                         const gp = guestTargetState.p;
                         const go = guestTargetState.o;
-                        player.root.position.x = THREE.MathUtils.lerp(player.root.position.x, gp.x, lerpK);
-                        player.root.position.z = THREE.MathUtils.lerp(player.root.position.z, gp.z, lerpK);
-                        player.root.rotation.y = dampAngle(player.root.rotation.y, gp.rot, 18, dt);
+                        const px = THREE.MathUtils.clamp(safeNum(gp.x, player.root.position.x), -2.55, 2.55);
+                        const pz = THREE.MathUtils.clamp(safeNum(gp.z, player.root.position.z), -2.55, 2.55);
+                        const pr = safeNum(gp.rot, player.root.rotation.y);
+                        const ox = THREE.MathUtils.clamp(safeNum(go.x, opponent.root.position.x), -2.55, 2.55);
+                        const oz = THREE.MathUtils.clamp(safeNum(go.z, opponent.root.position.z), -2.55, 2.55);
+                        const or = safeNum(go.rot, opponent.root.rotation.y);
 
-                        opponent.root.position.x = THREE.MathUtils.lerp(opponent.root.position.x, go.x, lerpK);
-                        opponent.root.position.z = THREE.MathUtils.lerp(opponent.root.position.z, go.z, lerpK);
-                        opponent.root.rotation.y = dampAngle(opponent.root.rotation.y, go.rot, 18, dt);
+                        if (guestTargetState.snapNext) {
+                            guestTargetState.snapNext = false;
+                            player.root.position.set(px, 0, pz);
+                            player.root.rotation.y = pr;
+                            opponent.root.position.set(ox, 0, oz);
+                            opponent.root.rotation.y = or;
+                        } else {
+                            player.root.position.x = THREE.MathUtils.lerp(player.root.position.x, px, lerpK);
+                            player.root.position.z = THREE.MathUtils.lerp(player.root.position.z, pz, lerpK);
+                            player.root.rotation.y = dampAngle(player.root.rotation.y, pr, 18, dt);
+
+                            opponent.root.position.x = THREE.MathUtils.lerp(opponent.root.position.x, ox, lerpK);
+                            opponent.root.position.z = THREE.MathUtils.lerp(opponent.root.position.z, oz, lerpK);
+                            opponent.root.rotation.y = dampAngle(opponent.root.rotation.y, or, 18, dt);
+                        }
+
+                        // Guard against interpolation ever collapsing both fighters onto the same point
+                        clampFighterSeparation(opponent, player, 0.72);
 
                         const guestDist = Math.hypot(opponent.root.position.x - player.root.position.x, opponent.root.position.z - player.root.position.z);
                         closeRangeSmooth = THREE.MathUtils.lerp(closeRangeSmooth, THREE.MathUtils.clamp((1.22 - guestDist) / 0.36, 0, 1), Math.min(1, dt * 10));
 
+                        const decodeAim = (a) => (a && a.length === 6)
+                            ? { mid: new THREE.Vector3(safeNum(a[0]), safeNum(a[1]), safeNum(a[2])), end: new THREE.Vector3(safeNum(a[3]), safeNum(a[4]), safeNum(a[5])) }
+                            : null;
+                        const decodeFoot = (f) => (f && f.length === 3)
+                            ? new THREE.Vector3(safeNum(f[0]), safeNum(f[1]), safeNum(f[2]))
+                            : undefined;
+
+                        const gpDown = (matchState.ko && matchState.winner === 'opponent')
+                            ? 1
+                            : (knockdown.active && knockdown.target === 'player' ? knockdown.fallAnim : 0);
+                        const goDown = (matchState.ko && matchState.winner === 'player')
+                            ? 1
+                            : (knockdown.active && knockdown.target === 'opponent' ? knockdown.fallAnim : 0);
+
                         const pParams = {
                             idlePhase: elapsed,
                             closeRange: closeRangeSmooth,
-                            slipLeft: gp.slipL, slipRight: gp.slipR,
-                            shell: gp.shell, levelChange: gp.level,
-                            recoilX: gp.recoilX, recoilZ: gp.recoilZ
+                            slipLeft: THREE.MathUtils.clamp(safeNum(gp.slipL), 0, 1),
+                            slipRight: THREE.MathUtils.clamp(safeNum(gp.slipR), 0, 1),
+                            shell: THREE.MathUtils.clamp(safeNum(gp.shell), 0, 1),
+                            levelChange: THREE.MathUtils.clamp(safeNum(gp.level), 0, 1),
+                            recoilX: THREE.MathUtils.clamp(safeNum(gp.recoilX), -0.85, 0.85) + gpDown * 0.72,
+                            recoilZ: THREE.MathUtils.clamp(safeNum(gp.recoilZ), -0.85, 0.85),
+                            pelvisDip: THREE.MathUtils.clamp(safeNum(gp.dip), -0.25, 0.15) + gpDown * -0.32,
+                            leftFootOffset: decodeFoot(gp.lf),
+                            rightFootOffset: decodeFoot(gp.rf),
+                            aimTarget: decodeAim(gp.aim)
                         };
-                        if (gp.punch) pParams[gp.punch] = gp.prog;
+                        if (gp.punch && gp.punch in PUNCH_CONFIG) pParams[gp.punch] = THREE.MathUtils.clamp(safeNum(gp.prog), 0, 1.05);
                         player.updatePose(pParams);
 
                         const oParams = {
                             idlePhase: elapsed + 1.4,
                             closeRange: closeRangeSmooth,
-                            slipLeft: go.slipL, slipRight: go.slipR,
-                            shell: go.shell, levelChange: go.level,
-                            recoilX: go.recoilX, recoilZ: go.recoilZ
+                            slipLeft: THREE.MathUtils.clamp(safeNum(go.slipL), 0, 1),
+                            slipRight: THREE.MathUtils.clamp(safeNum(go.slipR), 0, 1),
+                            shell: THREE.MathUtils.clamp(safeNum(go.shell), 0, 1),
+                            levelChange: THREE.MathUtils.clamp(safeNum(go.level), 0, 1),
+                            recoilX: THREE.MathUtils.clamp(safeNum(go.recoilX), -0.85, 0.85) + goDown * 0.72,
+                            recoilZ: THREE.MathUtils.clamp(safeNum(go.recoilZ), -0.85, 0.85),
+                            pelvisDip: THREE.MathUtils.clamp(safeNum(go.dip), -0.25, 0.15) + goDown * -0.32,
+                            leftFootOffset: decodeFoot(go.lf),
+                            rightFootOffset: decodeFoot(go.rf),
+                            aimTarget: decodeAim(go.aim)
                         };
-                        if (go.punch) oParams[go.punch] = go.prog;
+                        if (go.punch && go.punch in PUNCH_CONFIG) oParams[go.punch] = THREE.MathUtils.clamp(safeNum(go.prog), 0, 1.05);
                         opponent.updatePose(oParams);
                     }
 
@@ -3296,17 +4361,20 @@
                     if (cameraModeIdx === 0) {
                         const eyeWorld = new THREE.Vector3().setFromMatrixPosition(opponent.eyeAnchor.matrixWorld);
                         const hostHeadWorld = new THREE.Vector3().setFromMatrixPosition(player.head.matrixWorld);
-                        const gFwd = new THREE.Vector3(-Math.sin(opponent.root.rotation.y), 0, -Math.cos(opponent.root.rotation.y));
-                        const lookTarget = eyeWorld.clone().addScaledVector(gFwd, Math.max(0.95, gDist));
-                        lookTarget.y = THREE.MathUtils.lerp(eyeWorld.y - 0.04, hostHeadWorld.y - 0.04, 0.72);
-                        camera.position.copy(eyeWorld);
-                        if (matchState.cameraShake > 0) {
-                            const s = matchState.cameraShake;
-                            camera.position.x += (Math.random() - 0.5) * s;
-                            camera.position.y += (Math.random() - 0.5) * s;
-                            camera.position.z += (Math.random() - 0.5) * s * 0.5;
+                        if (Number.isFinite(eyeWorld.x) && Number.isFinite(eyeWorld.y) && Number.isFinite(eyeWorld.z)) {
+                            const gFwd = new THREE.Vector3(-Math.sin(opponent.root.rotation.y), 0, -Math.cos(opponent.root.rotation.y));
+                            const lookTarget = eyeWorld.clone().addScaledVector(gFwd, Math.max(0.95, gDist));
+                            const targetY = Number.isFinite(hostHeadWorld.y) ? hostHeadWorld.y - 0.04 : eyeWorld.y - 0.04;
+                            lookTarget.y = THREE.MathUtils.clamp(THREE.MathUtils.lerp(eyeWorld.y - 0.04, targetY, 0.72), 0.85, 2.0);
+                            camera.position.copy(eyeWorld);
+                            if (matchState.cameraShake > 0) {
+                                const s = matchState.cameraShake;
+                                camera.position.x += (Math.random() - 0.5) * s;
+                                camera.position.y += (Math.random() - 0.5) * s;
+                                camera.position.z += (Math.random() - 0.5) * s * 0.5;
+                            }
+                            camera.lookAt(lookTarget);
                         }
-                        camera.lookAt(lookTarget);
                     } else if (cameraModeIdx === 1) {
                         const mid = new THREE.Vector3().addVectors(player.root.position, opponent.root.position).multiplyScalar(0.5);
                         const toHost = new THREE.Vector3().subVectors(player.root.position, opponent.root.position).setY(0).normalize();
@@ -3326,11 +4394,40 @@
 
                     if (telDistEl) telDistEl.textContent = `${gDist.toFixed(2)} m`;
                     if (aiStatusPillEl) {
-                        aiStatusPillEl.textContent = matchState.ko ? 'KO' : 'PVP';
-                        aiStatusPillEl.className = `text-[9px] font-extrabold tracking-wider uppercase ${matchState.ko ? 'text-rose-400' : 'text-sky-300'}`;
+                        aiStatusPillEl.textContent = matchState.ko ? 'KO' : knockdown.active ? `KD ${knockdown.count}` : 'PVP';
+                        aiStatusPillEl.className = `text-[9px] font-extrabold tracking-wider uppercase ${matchState.ko ? 'text-rose-400' : knockdown.active ? 'text-amber-300' : 'text-sky-300'}`;
                     }
                     renderer.render(scene, camera);
                     return;
+                }
+
+                // 0. KNOCKDOWN 10-COUNT & GETUP PROTECTION
+                if (matchState.getupProtectTimer > 0) {
+                    matchState.getupProtectTimer = Math.max(0, matchState.getupProtectTimer - dt);
+                }
+                if (knockdown.active && !matchState.ko) {
+                    knockdown.fallAnim = THREE.MathUtils.lerp(knockdown.fallAnim, 1, Math.min(1, dt * 8.5));
+                    knockdown.timer += dt;
+                    if (knockdown.target === 'opponent' && netMode === 'offline') {
+                        knockdown.recovery = Math.min(0.99, knockdown.timer / Math.max(1, knockdown.aiTargetCount * 0.95));
+                        if (knockdown.count >= knockdown.aiTargetCount && knockdown.aiTargetCount <= 9) {
+                            finishKnockdownStandup();
+                        }
+                    }
+                    if (knockdown.active && knockdown.timer >= knockdown.nextCountAt) {
+                        knockdown.count += 1;
+                        knockdown.nextCountAt += 0.95;
+                        audio.playStep();
+                        if (knockdown.count >= 10) {
+                            const winner = knockdown.target === 'player' ? 'opponent' : 'player';
+                            const loserLabel = knockdown.target === 'player' ? 'You' : 'Opponent';
+                            triggerKO(winner, `${loserLabel} failed to beat the 10-count! (${knockdown.reason})`);
+                        } else {
+                            updateKnockdownOverlay();
+                        }
+                    } else if (knockdown.active) {
+                        updateKnockdownOverlay();
+                    }
                 }
 
                 // 1. CLOSE-RANGE DETECTION (Delayed Independent Facing runs after movement so angles feel crisp)
@@ -3352,8 +4449,9 @@
                 // Shell Up (T) & Leg-Driven Level Change (L-Shift) smooth interpolation
                 if (defenseState.shellMinTimer > 0) defenseState.shellMinTimer = Math.max(0, defenseState.shellMinTimer - dt);
                 if (defenseState.levelChangeMinTimer > 0) defenseState.levelChangeMinTimer = Math.max(0, defenseState.levelChangeMinTimer - dt);
-                const wantShell = (!matchState.ko && (keys.KeyT || defenseState.shellMinTimer > 0)) ? 1 : 0;
-                const wantLevel = (!matchState.ko && (keys.ShiftLeft || defenseState.levelChangeMinTimer > 0)) ? 1 : 0;
+                const actionLocked = matchState.ko || knockdown.active;
+                const wantShell = (!actionLocked && (keys.KeyT || defenseState.shellMinTimer > 0)) ? 1 : 0;
+                const wantLevel = (!actionLocked && (keys.ShiftLeft || defenseState.levelChangeMinTimer > 0)) ? 1 : 0;
                 defenseState.shell = THREE.MathUtils.lerp(defenseState.shell, wantShell, Math.min(1, dt * 16));
                 const levelSpeed = wantLevel > defenseState.levelChange ? 12 : 10.5;
                 defenseState.levelChange = THREE.MathUtils.lerp(defenseState.levelChange, wantLevel, Math.min(1, dt * levelSpeed));
@@ -3376,8 +4474,8 @@
                 // 2. SMOOTH CONTINUOUS FOOTWORK + DOUBLE-TAP LEAP / ANGLE-LEAP (PLAYER)
                 if (playerLeap.cooldown > 0) playerLeap.cooldown = Math.max(0, playerLeap.cooldown - dt);
 
-                const fwdInput = matchState.ko ? 0 : ((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0));
-                const sideInput = matchState.ko ? 0 : ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0));
+                const fwdInput = actionLocked ? 0 : ((keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0));
+                const sideInput = actionLocked ? 0 : ((keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0));
 
                 if (playerLeap.active) {
                     playerLeap.timer += dt;
@@ -3545,47 +4643,53 @@
                 oppFootwork.stepSoundTimer = oppFootwork.stepSoundTimer || 0;
                 if (oppLeap.cooldown > 0) oppLeap.cooldown = Math.max(0, oppLeap.cooldown - dt);
 
-                if (netMode === 'host') {
-                    const gFwd = matchState.ko ? 0 : ((remoteHeld.up ? 1 : 0) - (remoteHeld.down ? 1 : 0));
-                    const gSide = matchState.ko ? 0 : ((remoteHeld.right ? 1 : 0) - (remoteHeld.left ? 1 : 0));
-                    if (oppLeap.active) {
-                        oppLeap.timer += dt;
-                        const t = Math.min(1, oppLeap.timer / oppLeap.duration);
-                        const ease = 1 - Math.pow(1 - t, 3);
-                        if (oppLeap.kind === 'fwd' || oppLeap.kind === 'back') {
-                            opponent.root.position.lerpVectors(oppLeap.startPos, oppLeap.targetPos, ease);
-                            const arc = Math.sin(t * Math.PI);
-                            const dirZ = oppLeap.kind === 'fwd' ? -1 : 1;
-                            if (oppLeap.pushFoot === 'right') {
-                                oppFootwork.leftFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
-                                oppFootwork.rightFootOffset.set(0, Math.max(0, t - 0.35) * 0.045, -dirZ * arc * 0.08);
-                            } else {
-                                oppFootwork.rightFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
-                                oppFootwork.leftFootOffset.set(0, Math.max(0, t - 0.35) * 0.045, -dirZ * arc * 0.08);
-                            }
-                            oppFootwork.pelvisDip = -arc * 0.036;
+                // Shared opponent leap stepper (works for BOTH Guest online leaps and Offline AI leaps!)
+                function stepOppLeapAnim() {
+                    if (!oppLeap.active) return false;
+                    oppLeap.timer += dt;
+                    const t = Math.min(1, oppLeap.timer / oppLeap.duration);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    if (oppLeap.kind === 'fwd' || oppLeap.kind === 'back') {
+                        opponent.root.position.lerpVectors(oppLeap.startPos, oppLeap.targetPos, ease);
+                        const arc = Math.sin(t * Math.PI);
+                        const dirZ = oppLeap.kind === 'fwd' ? -1 : 1;
+                        if (oppLeap.pushFoot === 'right') {
+                            oppFootwork.leftFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
+                            oppFootwork.rightFootOffset.set(0, Math.max(0, t - 0.35) * 0.045, -dirZ * arc * 0.08);
                         } else {
-                            const r = THREE.MathUtils.lerp(oppLeap.startRadius, oppLeap.endRadius, ease);
-                            const ang = oppLeap.startAngle + oppLeap.deltaAngle * ease;
-                            opponent.root.position.x = THREE.MathUtils.clamp(oppLeap.orbitCenter.x + Math.sin(ang) * r, -2.52, 2.52);
-                            opponent.root.position.z = THREE.MathUtils.clamp(oppLeap.orbitCenter.z + Math.cos(ang) * r, -2.52, 2.52);
-                            const arc = Math.sin(t * Math.PI);
-                            const sgn = oppLeap.kind === 'right' ? 1 : -1;
-                            oppFootwork.leftFootOffset.set(sgn * arc * 0.095, arc * 0.075, 0);
-                            oppFootwork.rightFootOffset.set(-sgn * arc * 0.065, arc * 0.042, 0);
-                            oppFootwork.pelvisDip = -arc * 0.042;
-                            const desiredGYaw = Math.atan2(-(player.root.position.x - opponent.root.position.x), -(player.root.position.z - opponent.root.position.z));
-                            opponent.root.rotation.y = dampAngle(opponent.root.rotation.y, desiredGYaw, 22.0, dt);
+                            oppFootwork.rightFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
+                            oppFootwork.leftFootOffset.set(0, Math.max(0, t - 0.35) * 0.045, -dirZ * arc * 0.08);
                         }
-                        oppFootwork.active = true;
-                        if (t >= 1) {
-                            oppLeap.active = false;
-                            oppLeap.cooldown = 0.42;
-                            oppFootwork.leftFootOffset.set(0, 0, 0);
-                            oppFootwork.rightFootOffset.set(0, 0, 0);
-                            oppFootwork.pelvisDip = 0;
-                        }
+                        oppFootwork.pelvisDip = -arc * 0.036;
                     } else {
+                        const r = THREE.MathUtils.lerp(oppLeap.startRadius, oppLeap.endRadius, ease);
+                        const ang = oppLeap.startAngle + oppLeap.deltaAngle * ease;
+                        opponent.root.position.x = THREE.MathUtils.clamp(oppLeap.orbitCenter.x + Math.sin(ang) * r, -2.52, 2.52);
+                        opponent.root.position.z = THREE.MathUtils.clamp(oppLeap.orbitCenter.z + Math.cos(ang) * r, -2.52, 2.52);
+                        const arc = Math.sin(t * Math.PI);
+                        const sgn = oppLeap.kind === 'right' ? 1 : -1;
+                        oppFootwork.leftFootOffset.set(sgn * arc * 0.095, arc * 0.075, 0);
+                        oppFootwork.rightFootOffset.set(-sgn * arc * 0.065, arc * 0.042, 0);
+                        oppFootwork.pelvisDip = -arc * 0.042;
+                        const desiredGYaw = Math.atan2(-(player.root.position.x - opponent.root.position.x), -(player.root.position.z - opponent.root.position.z));
+                        opponent.root.rotation.y = dampAngle(opponent.root.rotation.y, desiredGYaw, 22.0, dt);
+                    }
+                    oppFootwork.active = true;
+                    clampFighterSeparation(opponent, player, 0.74);
+                    if (t >= 1) {
+                        oppLeap.active = false;
+                        oppLeap.cooldown = netMode === 'offline' ? 0.65 : 0.42;
+                        oppFootwork.leftFootOffset.set(0, 0, 0);
+                        oppFootwork.rightFootOffset.set(0, 0, 0);
+                        oppFootwork.pelvisDip = 0;
+                    }
+                    return true;
+                }
+
+                if (netMode === 'host') {
+                    const gFwd = actionLocked ? 0 : ((remoteHeld.up ? 1 : 0) - (remoteHeld.down ? 1 : 0));
+                    const gSide = actionLocked ? 0 : ((remoteHeld.right ? 1 : 0) - (remoteHeld.left ? 1 : 0));
+                    if (!stepOppLeapAnim()) {
                         const oFwd = new THREE.Vector3(-Math.sin(opponent.root.rotation.y), 0, -Math.cos(opponent.root.rotation.y));
                         const toP = new THREE.Vector3().subVectors(player.root.position, opponent.root.position).setY(0);
                         const oDist = toP.length();
@@ -3603,6 +4707,8 @@
                         const spd = oppFootwork.vel.length();
                         if (spd > 0.025) {
                             opponent.root.position.addScaledVector(oppFootwork.vel, dt);
+                            // Prevent guest glide from walking through host and flipping cameras
+                            clampFighterSeparation(opponent, player, 0.74);
                             opponent.root.position.x = THREE.MathUtils.clamp(opponent.root.position.x, -2.55, 2.55);
                             opponent.root.position.z = THREE.MathUtils.clamp(opponent.root.position.z, -2.55, 2.55);
                             oppFootwork.stridePhase += spd * dt * 8.2;
@@ -3663,7 +4769,9 @@
                 }
 
                 if (oppFootwork.cooldown > 0) oppFootwork.cooldown = Math.max(0, oppFootwork.cooldown - dt);
-                if (netMode === 'offline' && oppFootwork.active) {
+                if (netMode === 'offline' && oppLeap.active) {
+                    stepOppLeapAnim();
+                } else if (netMode === 'offline' && oppFootwork.active) {
                     oppFootwork.timer += dt;
                     const t = Math.min(1, oppFootwork.timer / oppFootwork.duration);
                     const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -3694,94 +4802,221 @@
                     oppFootwork.rightFootOffset.lerp(new THREE.Vector3(0, 0, 0), Math.min(1, dt * 18));
                 }
 
-                // AI Offense & Movement Decision Loop (Offline mode only)
+                // AI Offense, Counters, Whiff Punishment, Habit Adaptation & Movement Decision Loop (Offline mode only)
                 if (opponentAI.reactCooldown > 0) opponentAI.reactCooldown = Math.max(0, opponentAI.reactCooldown - dt);
-                if (netMode === 'offline' && !matchState.ko && matchState.aiEnabled) {
-                    // Handle telegraph windup before launching each AI punch so player can read & defend
+                if (opponentAI.whiffCooldown > 0) opponentAI.whiffCooldown = Math.max(0, opponentAI.whiffCooldown - dt);
+                if (opponentAI.pressureDecayTimer > 0) {
+                    opponentAI.pressureDecayTimer = Math.max(0, opponentAI.pressureDecayTimer - dt);
+                } else if (opponentAI.playerPressure > 0) {
+                    opponentAI.playerPressure = Math.max(0, opponentAI.playerPressure - 1);
+                    opponentAI.pressureDecayTimer = 0.55;
+                }
+                if (netMode === 'offline' && matchState.aiEnabled && !matchState.ko && !knockdown.active) {
+                    if (defenseState.shell > 0.45) opponentAI.habits.shellTime += dt;
+                    if (defenseState.levelChange > 0.45) opponentAI.habits.duckTime += dt;
+                }
+
+                if (netMode === 'offline' && !matchState.ko && !knockdown.active && matchState.aiEnabled) {
+                    const diff = getAIDiff();
+                    const aiStmFloor = diff.staminaFloor;
+                    const aiLowStamina = oppStamina.value < aiStmFloor;
+                    const playerLowHp = matchState.playerHp < MAX_HP * (diff.label === 'HARD' ? 0.48 : 0.42);
+                    const playerGassed = playerStamina.value < (diff.label === 'HARD' ? 32 : 28);
+                    const goForFinish = (playerLowHp || playerGassed) && oppStamina.value > 22;
+
+                    // HARD AI: Whiff punish when player misses and enters retract in striking range!
+                    if (diff.whiffPunish && !oppPunchState.active && !opponentAI.telegraphPunch && !opponentAI.counterPending
+                        && opponentAI.whiffCooldown <= 0 && !aiLowStamina && dist <= 1.62
+                        && punchState.active && punchState.phase === 'retract' && !punchState.hasHit) {
+                        opponentAI.whiffCooldown = 0.65;
+                        const wChoice = dist < 0.98
+                            ? (Math.random() < 0.5 ? 'rightUpper' : 'leftHook')
+                            : (Math.random() < 0.65 ? 'cross' : 'bodyCross');
+                        opponentAI.telegraphPunch = wChoice;
+                        opponentAI.telegraphTimer = diff.telCounter;
+                        opponentAI.comboQueue = wChoice === 'cross' ? ['leftHook', 'bodyRightHook'] : ['rightHook'];
+                        opponentAI.status = 'COUNTER';
+                        if (wChoice.startsWith('body')) oppDefenseState.levelTimer = 0.34;
+                    }
+
+                    // Launch pending counter-punch right after a clean slip/duck/block!
+                    if (opponentAI.counterPending && !oppPunchState.active && !opponentAI.telegraphPunch) {
+                        opponentAI.counterTimer -= dt;
+                        if (opponentAI.counterTimer <= 0) {
+                            opponentAI.counterPending = false;
+                            const ck = opponentAI.counterKey;
+                            opponentAI.counterKey = null;
+                            if (ck && dist <= 1.60) {
+                                opponentAI.telegraphPunch = ck;
+                                opponentAI.telegraphTimer = diff.telCounter;
+                                const followChance = diff.label === 'HARD' ? 0.80 : (diff.label === 'MED' ? 0.55 : 0.15);
+                                opponentAI.comboQueue = Math.random() < followChance
+                                    ? (diff.maxComboLen >= 4 ? [ck.startsWith('body') ? 'leftHook' : 'bodyLeftHook', 'rightUpper'] : [ck.startsWith('body') ? 'leftHook' : (ck === 'cross' ? 'leftHook' : 'rightHook')])
+                                    : [];
+                                opponentAI.status = 'COUNTER';
+                                if (ck.startsWith('body')) oppDefenseState.levelTimer = 0.36;
+                            }
+                        }
+                    }
+
+                    // Fire dashing cross mid-leap when leaping forward!
+                    if (opponentAI.dashCrossPending && oppLeap.active && oppLeap.kind === 'fwd' && dist <= 1.64 && !oppPunchState.active && !opponentAI.telegraphPunch) {
+                        opponentAI.dashCrossPending = false;
+                        opponentAI.telegraphPunch = 'cross';
+                        opponentAI.telegraphTimer = Math.min(0.045, diff.telCounter + 0.008);
+                        opponentAI.comboQueue = diff.maxComboLen >= 4
+                            ? ['leftHook', 'bodyRightHook', 'leftUpper']
+                            : (diff.maxComboLen >= 3 ? ['leftHook', 'bodyRightHook'] : ['leftHook']);
+                        opponentAI.status = 'STRIKING';
+                    }
+
+                    // Handle telegraph windup before launching each AI punch
                     if (opponentAI.telegraphPunch) {
                         opponentAI.telegraphTimer -= dt;
                         if (opponentAI.telegraphTimer <= 0) {
                             const pk = opponentAI.telegraphPunch;
                             opponentAI.telegraphPunch = null;
                             const cfg = PUNCH_CONFIG[pk];
-                            const speedMult = cfg && cfg.heavy ? 1.46 : 1.36;
+                            const speedMult = cfg && cfg.heavy ? diff.speedHeavy : diff.speedLight;
                             startPunchOnState(oppPunchState, pk, opponent, player, speedMult, oppStamina);
                             opponentAI.status = 'STRIKING';
                         }
                     } else if (!oppPunchState.active) {
-                        if (opponentAI.comboQueue.length > 0 && dist <= 1.56) {
+                        if (opponentAI.comboQueue.length > 0 && dist <= 1.60) {
                             const nextPunch = opponentAI.comboQueue.shift();
                             opponentAI.telegraphPunch = nextPunch;
-                            opponentAI.telegraphTimer = 0.09;
+                            opponentAI.telegraphTimer = diff.telCombo;
                             opponentAI.status = 'WINDUP';
-                            if (nextPunch.startsWith('body')) oppDefenseState.levelTimer = 0.38;
+                            if (nextPunch.startsWith('body')) oppDefenseState.levelTimer = 0.36;
                         } else {
                             opponentAI.comboQueue = [];
                             opponentAI.decisionTimer -= dt;
                             if (opponentAI.decisionTimer <= 0) {
-                                if (dist > 1.48) {
-                                    // Step inside into fighting range
-                                    tryOppStep(1, Math.random() < 0.35 ? (Math.random() < 0.5 ? -1 : 1) : 0);
-                                    opponentAI.status = 'CLOSING';
-                                    opponentAI.decisionTimer = 0.34 + Math.random() * 0.22;
+                                const playerShelling = defenseState.shell > 0.42 || (diff.habitRead && opponentAI.habits.shellTime > 2.2);
+                                const playerDucking = defenseState.levelChange > 0.42 || (diff.habitRead && opponentAI.habits.duckTime > 1.8);
+                                const desOppYaw = Math.atan2(-(player.root.position.x - opponent.root.position.x), -(player.root.position.z - opponent.root.position.z));
+                                const oppAngErrDeg = Math.abs(THREE.MathUtils.radToDeg(shortestAngleDelta(opponent.root.rotation.y, desOppYaw)));
+                                const pivotThresh = diff.label === 'HARD' ? 18 : 28;
+
+                                // Cut back into alignment quickly if player took an angle
+                                if (oppAngErrDeg > pivotThresh && !oppLeap.active && oppLeap.cooldown <= 0 && !aiLowStamina && Math.random() < diff.angleCutChance) {
+                                    opponent.root.rotation.y = dampAngle(opponent.root.rotation.y, desOppYaw, diff.label === 'HARD' ? 24.0 : 18.0, 0.09);
+                                    tryOppStep(0, Math.random() < 0.5 ? -1 : 1);
+                                    opponentAI.status = 'PIVOTING';
+                                    opponentAI.decisionTimer = (diff.label === 'HARD' ? 0.16 : 0.24) + Math.random() * 0.12;
+                                } else if (dist > 1.48) {
+                                    if (!oppLeap.active && oppLeap.cooldown <= 0 && !aiLowStamina && Math.random() < diff.leapChance) {
+                                        startOppLeap('fwd');
+                                        if (Math.random() < (diff.label === 'HARD' ? 0.80 : 0.60)) opponentAI.dashCrossPending = true;
+                                        opponentAI.status = 'LEAPING IN';
+                                        opponentAI.decisionTimer = diff.decBase + Math.random() * diff.decJitter;
+                                    } else {
+                                        tryOppStep(1, Math.random() < 0.45 ? (Math.random() < 0.5 ? -1 : 1) : 0);
+                                        opponentAI.status = 'CLOSING';
+                                        opponentAI.decisionTimer = (diff.label === 'HARD' ? 0.16 : 0.24) + Math.random() * 0.14;
+                                    }
                                 } else {
                                     const roll = Math.random();
-                                    const aiLowStamina = oppStamina.value < 28;
-                                    const offenseChance = aiLowStamina ? 0.30 : 0.58;
+                                    const offenseChance = aiLowStamina ? diff.offenseTired : (goForFinish ? diff.offenseFinish : diff.offenseBase);
                                     if (roll < offenseChance) {
-                                        // Pick a range-appropriate punch or combo (shorter when fatigued)
                                         let combos;
+                                        const pJawInj = getInjuryStage(playerInjuries, 'jaw') + getInjuryStage(playerInjuries, 'face');
+                                        const pBodyInj = getInjuryStage(playerInjuries, 'ribs') + getInjuryStage(playerInjuries, 'body');
+
                                         if (aiLowStamina) {
-                                            combos = dist < 1.05 ? [['leftUpper'], ['bodyJab'], ['leftHook']] : [['jab'], ['bodyJab']];
+                                            combos = dist < 1.05 ? [['jab'], ['bodyJab']] : [['jab'], ['bodyJab']];
+                                        } else if (playerShelling && dist < 1.32) {
+                                            combos = [
+                                                ['bodyLeftHook', 'bodyRightHook', 'leftUpper', 'rightHook'],
+                                                ['bodyCross', 'leftUpper', 'rightHook'],
+                                                ['leftUpper', 'rightUpper', 'leftHook'],
+                                                ['bodyLeftHook', 'rightUpper'],
+                                                ['bodyJab', 'bodyCross', 'leftHook']
+                                            ];
+                                        } else if (playerDucking && dist < 1.24) {
+                                            combos = [
+                                                ['leftUpper', 'rightHook', 'cross'],
+                                                ['rightUpper', 'leftHook', 'bodyRightHook'],
+                                                ['leftUpper', 'rightUpper']
+                                            ];
                                         } else if (dist < 0.98) {
                                             combos = [
-                                                ['leftUpper'],
-                                                ['rightUpper'],
-                                                ['leftHook', 'rightUpper'],
-                                                ['bodyLeftHook', 'leftHook'],
-                                                ['leftUpper', 'rightHook']
+                                                ['leftUpper', 'rightHook'],
+                                                ['rightUpper', 'leftHook'],
+                                                ['bodyLeftHook', 'bodyRightHook', 'leftUpper'],
+                                                ['bodyRightHook', 'leftHook', 'rightUpper'],
+                                                ['leftHook', 'rightUpper', 'leftHook'],
+                                                ['leftUpper', 'rightUpper', 'bodyLeftHook', 'rightHook']
                                             ];
-                                        } else if (dist < 1.28) {
+                                        } else if (dist < 1.30) {
                                             combos = [
-                                                ['jab', 'cross'],
-                                                ['jab', 'rightHook'],
-                                                ['leftHook', 'cross'],
-                                                ['bodyLeftHook'],
-                                                ['bodyRightHook'],
-                                                ['jab', 'cross', 'leftHook']
+                                                ['jab', 'cross', 'leftHook'],
+                                                ['jab', 'rightHook', 'leftUpper'],
+                                                ['jab', 'bodyLeftHook', 'rightHook'],
+                                                ['leftHook', 'cross', 'bodyLeftHook'],
+                                                ['bodyCross', 'leftHook', 'rightUpper'],
+                                                ['jab', 'cross', 'bodyRightHook', 'leftHook'],
+                                                ['jab', 'jab', 'cross'],
+                                                ['rightHook', 'leftUpper']
                                             ];
                                         } else {
                                             combos = [
-                                                ['jab'],
                                                 ['jab', 'cross'],
-                                                ['bodyJab'],
-                                                ['jab', 'bodyCross']
+                                                ['jab', 'jab', 'cross'],
+                                                ['jab', 'bodyCross'],
+                                                ['bodyJab', 'cross'],
+                                                ['jab', 'cross', 'leftHook']
                                             ];
                                         }
-                                        const chosen = combos[Math.floor(Math.random() * combos.length)];
+
+                                        // Target player's injured zones aggressively on Hard/Medium
+                                        if (!aiLowStamina && diff.label !== 'EASY' && dist < 1.34) {
+                                            if (pBodyInj > pJawInj && Math.random() < (diff.label === 'HARD' ? 0.65 : 0.35)) {
+                                                combos = [['bodyLeftHook', 'bodyRightHook', 'leftUpper'], ['jab', 'bodyCross', 'bodyLeftHook'], ['bodyCross', 'bodyLeftHook']];
+                                            } else if (pJawInj > pBodyInj && diff.label === 'HARD' && Math.random() < 0.55) {
+                                                combos = [['jab', 'cross', 'leftHook'], ['leftUpper', 'rightHook', 'cross'], ['rightUpper', 'leftHook']];
+                                            }
+                                        }
+
+                                        const rawCombo = combos[Math.floor(Math.random() * combos.length)];
+                                        const comboCap = (diff.label === 'HARD' && goForFinish) ? 4 : diff.maxComboLen;
+                                        const chosen = rawCombo.slice(0, comboCap);
                                         opponentAI.comboQueue = chosen.slice(1);
                                         opponentAI.telegraphPunch = chosen[0];
-                                        opponentAI.telegraphTimer = 0.11;
+                                        opponentAI.telegraphTimer = chosen[0] === 'jab' ? diff.telJab : diff.telLead;
                                         opponentAI.status = 'WINDUP';
-                                        if (chosen[0].startsWith('body')) oppDefenseState.levelTimer = 0.42;
-                                        opponentAI.decisionTimer = (aiLowStamina ? 1.05 : 0.62) + Math.random() * 0.55;
-                                    } else if (roll < (aiLowStamina ? 0.65 : 0.80)) {
-                                        // Circle left/right or adjust range
+                                        if (chosen[0].startsWith('body')) oppDefenseState.levelTimer = 0.40;
+                                        // On HARD, take a smart breather after a combo to reset exertion streaks & stay explosive!
+                                        const baseDec = aiLowStamina ? diff.decTired : (goForFinish ? diff.decFinish : diff.decBase);
+                                        const smartReset = (diff.label === 'HARD' && !goForFinish && chosen.length >= 2) ? 0.56 : 0;
+                                        opponentAI.decisionTimer = baseDec + smartReset + Math.random() * diff.decJitter;
+                                    } else if (roll < (aiLowStamina ? 0.52 : 0.87)) {
                                         const sideDir = Math.random() < 0.5 ? -1 : 1;
-                                        const fwdDir = dist < 0.92 ? -1 : (dist > 1.32 ? 1 : 0);
-                                        tryOppStep(fwdDir, sideDir);
-                                        opponentAI.status = 'CIRCLING';
-                                        opponentAI.decisionTimer = 0.42 + Math.random() * 0.30;
-                                    } else if (roll < 0.92) {
-                                        // Brief defensive shell up to recover stamina
-                                        oppDefenseState.shellTimer = (aiLowStamina ? 0.78 : 0.52) + Math.random() * 0.25;
+                                        if (!oppLeap.active && oppLeap.cooldown <= 0 && !aiLowStamina && Math.random() < diff.leapChance) {
+                                            startOppLeap(sideDir < 0 ? 'left' : 'right');
+                                            if (diff.label === 'HARD' && dist < 1.38 && Math.random() < 0.7) {
+                                                opponentAI.comboQueue = ['leftHook', 'rightUpper'];
+                                            }
+                                            opponentAI.status = 'ANGLING';
+                                            opponentAI.decisionTimer = diff.decBase * 0.85 + Math.random() * 0.14;
+                                        } else {
+                                            const fwdDir = dist < 0.90 ? -1 : (dist > 1.28 ? 1 : 0);
+                                            tryOppStep(fwdDir, sideDir);
+                                            opponentAI.status = 'CIRCLING';
+                                            opponentAI.decisionTimer = (aiLowStamina ? 0.88 : diff.decBase * 0.9) + Math.random() * 0.16;
+                                        }
+                                    } else if (roll < 0.96) {
+                                        oppDefenseState.shellTimer = (aiLowStamina ? 0.96 : 0.40) + Math.random() * 0.18;
                                         opponentAI.status = 'SHELLING';
-                                        opponentAI.decisionTimer = (aiLowStamina ? 0.95 : 0.65) + Math.random() * 0.35;
+                                        opponentAI.decisionTimer = (aiLowStamina ? 0.96 : 0.36) + Math.random() * 0.20;
                                     } else {
-                                        // Step back to reset range
-                                        tryOppStep(-1, 0);
+                                        if (!oppLeap.active && oppLeap.cooldown <= 0 && !aiLowStamina && Math.random() < diff.leapChance) {
+                                            startOppLeap('back');
+                                        } else {
+                                            tryOppStep(-1, 0);
+                                        }
                                         opponentAI.status = 'RESETTING';
-                                        opponentAI.decisionTimer = 0.45 + Math.random() * 0.25;
+                                        opponentAI.decisionTimer = diff.decBase * 0.95 + Math.random() * 0.18;
                                     }
                                 }
                             }
@@ -3791,13 +5026,14 @@
 
                 // Update AI status pill in top HUD
                 if (aiStatusPillEl) {
-                    const label = matchState.ko ? 'KO' : (matchState.aiEnabled ? opponentAI.status : 'PAUSED');
+                    const label = matchState.ko ? 'KO' : knockdown.active ? `KD ${knockdown.count}` : (matchState.aiEnabled ? opponentAI.status : 'PAUSED');
                     aiStatusPillEl.textContent = label;
                     aiStatusPillEl.className = `text-[9px] font-extrabold tracking-wider uppercase ${
                         matchState.ko ? 'text-rose-400' :
+                        knockdown.active ? 'text-amber-300' :
                         !matchState.aiEnabled ? 'text-slate-400' :
-                        (label === 'WINDUP' || label === 'STRIKING') ? 'text-rose-400' :
-                        (label === 'SHELLING' || label === 'SLIPPING') ? 'text-sky-300' : 'text-emerald-400'
+                        (label === 'WINDUP' || label === 'STRIKING' || label === 'COUNTER' || label === 'LEAPING IN') ? 'text-rose-400' :
+                        (label === 'SHELLING' || label === 'SLIPPING' || label === 'DUCKING' || label === 'BLOCKING' || label === 'ANGLING' || label === 'EVADING') ? 'text-sky-300' : 'text-emerald-400'
                     }`;
                 }
 
@@ -3808,37 +5044,37 @@
                 const guardDamp = 12.5;
 
                 function stepPhysicsSprings(rig, recoil, guardPush, knockVel) {
-                    recoil.vx += (-springK * recoil.x - damp * recoil.vx) * dt;
-                    recoil.vz += (-springK * recoil.z - damp * recoil.vz) * dt;
-                    recoil.x += recoil.vx * dt;
-                    recoil.z += recoil.vz * dt;
+                    const sDt = Math.min(0.030, dt);
+                    recoil.vx = THREE.MathUtils.clamp(recoil.vx + (-springK * recoil.x - damp * recoil.vx) * sDt, -10, 10);
+                    recoil.vz = THREE.MathUtils.clamp(recoil.vz + (-springK * recoil.z - damp * recoil.vz) * sDt, -10, 10);
+                    recoil.x = THREE.MathUtils.clamp(recoil.x + recoil.vx * sDt, -0.85, 0.85);
+                    recoil.z = THREE.MathUtils.clamp(recoil.z + recoil.vz * sDt, -0.85, 0.85);
+                    if (!Number.isFinite(recoil.x) || !Number.isFinite(recoil.vx)) { recoil.x = 0; recoil.vx = 0; }
+                    if (!Number.isFinite(recoil.z) || !Number.isFinite(recoil.vz)) { recoil.z = 0; recoil.vz = 0; }
 
-                    guardPush.vLeft.addScaledVector(guardPush.left, -guardK * dt).addScaledVector(guardPush.vLeft, -guardDamp * dt);
-                    guardPush.left.addScaledVector(guardPush.vLeft, dt).clampLength(0, 0.26);
+                    guardPush.vLeft.addScaledVector(guardPush.left, -guardK * sDt).addScaledVector(guardPush.vLeft, -guardDamp * sDt).clampLength(0, 4.5);
+                    guardPush.left.addScaledVector(guardPush.vLeft, sDt).clampLength(0, 0.26);
 
-                    guardPush.vRight.addScaledVector(guardPush.right, -guardK * dt).addScaledVector(guardPush.vRight, -guardDamp * dt);
-                    guardPush.right.addScaledVector(guardPush.vRight, dt).clampLength(0, 0.26);
+                    guardPush.vRight.addScaledVector(guardPush.right, -guardK * sDt).addScaledVector(guardPush.vRight, -guardDamp * sDt).clampLength(0, 4.5);
+                    guardPush.right.addScaledVector(guardPush.vRight, sDt).clampLength(0, 0.26);
 
                     if (knockVel.lengthSq() > 1e-5) {
-                        rig.root.position.addScaledVector(knockVel, dt);
+                        knockVel.clampLength(0, 3.0);
+                        rig.root.position.addScaledVector(knockVel, sDt);
                         rig.root.position.x = THREE.MathUtils.clamp(rig.root.position.x, -2.5, 2.5);
                         rig.root.position.z = THREE.MathUtils.clamp(rig.root.position.z, -2.5, 2.5);
-                        knockVel.multiplyScalar(Math.exp(-10 * dt));
+                        knockVel.multiplyScalar(Math.exp(-10 * sDt));
+                    }
+                    if (!Number.isFinite(rig.root.position.x) || !Number.isFinite(rig.root.position.z)) {
+                        rig.root.position.set(0, 0, rig === player ? 0.72 : -0.72);
                     }
                 }
 
                 stepPhysicsSprings(player, playerRecoil, playerGuardPush, playerKnockbackVel);
                 stepPhysicsSprings(opponent, oppRecoil, oppGuardPush, oppKnockbackVel);
 
-                // Keep fighters from overlapping when pushed around
-                const postPushVec = new THREE.Vector3().subVectors(player.root.position, opponent.root.position).setY(0);
-                const postPushDist = postPushVec.length();
-                if (postPushDist > 1e-4 && postPushDist < 0.72) {
-                    const sep = (0.72 - postPushDist) * 0.5;
-                    postPushVec.divideScalar(postPushDist);
-                    player.root.position.addScaledVector(postPushVec, sep);
-                    opponent.root.position.addScaledVector(postPushVec, -sep);
-                }
+                // Keep fighters from overlapping when pushed around (handles exact overlap safely)
+                clampFighterSeparation(opponent, player, 0.74);
 
                 // Update both poses before punch collision checks
                 opponent.updatePose(buildOpponentPoseParams(elapsed, closeRangeSmooth));
@@ -3904,8 +5140,17 @@
                             state.hasHit = true;
                             const isClean = primaryHit.target.category === 'HEAD' || primaryHit.target.category === 'BODY';
                             const punchPower = state.powerMult || 1.0;
-                            const recoilScale = (isClean ? 1.0 : 0.48) * (0.55 + 0.45 * punchPower);
-                            audio.playImpact(primaryHit.target.category, (cfg.heavy ? 1.15 : 0.88) * (0.65 + 0.35 * punchPower));
+
+                            // 3D relative closing collision velocity accounting for both glove & target/head motion
+                            const attKin = isAttackerPlayer ? playerKinematics : oppKinematics;
+                            const defKin = isAttackerPlayer ? oppKinematics : playerKinematics;
+                            const gloveHb = cfg.hand === 'left' ? attacker.leftArm.gloveHitbox : attacker.rightArm.gloveHitbox;
+                            const relClosingSpeed = computeRelativeClosingSpeed(attKin, defKin, cfg.hand, gloveHb, primaryHit.target, primaryHit.normalWorld, dt);
+                            const velMult = THREE.MathUtils.clamp(0.38 + (relClosingSpeed / 4.8) * 0.65, 0.35, 1.85);
+                            const velRounded = Math.round(relClosingSpeed * 10) / 10;
+
+                            const recoilScale = (isClean ? 1.0 : 0.48) * (0.55 + 0.45 * punchPower) * THREE.MathUtils.clamp(velMult, 0.5, 1.5);
+                            audio.playImpact(primaryHit.target.category, (cfg.heavy ? 1.15 : 0.88) * (0.60 + 0.40 * punchPower) * THREE.MathUtils.clamp(velMult, 0.55, 1.45));
                             defRecoil.vx += cfg.recoilX * 7.2 * recoilScale;
                             defRecoil.vz += cfg.recoilZ * 7.2 * recoilScale;
                             if (isClean) {
@@ -3913,55 +5158,187 @@
                                     .subVectors(defender.root.position, attacker.root.position)
                                     .setY(0)
                                     .normalize();
-                                defKnockVel.addScaledVector(knockDir, (cfg.heavy ? 0.65 : 0.30) * (0.55 + 0.45 * punchPower));
+                                defKnockVel.addScaledVector(knockDir, (cfg.heavy ? 0.65 : 0.30) * (0.55 + 0.45 * punchPower) * THREE.MathUtils.clamp(velMult, 0.5, 1.5));
                             }
 
                             const defenderShell = isAttackerPlayer ? oppDefenseState.shell : defenseState.shell;
                             const defStamina = isAttackerPlayer ? oppStamina : playerStamina;
-                            const dmg = computeDamage(cfg, primaryHit.target, defenderShell, punchPower);
+                            const defInjuries = isAttackerPlayer ? oppInjuries : playerInjuries;
+                            const defPunchState = isAttackerPlayer ? oppPunchState : punchState;
+                            let dmg = computeDamage(cfg, primaryHit.target, defenderShell, punchPower, defInjuries, velMult);
 
-                            // Body shots drain defender's stamina (heaviest on liver & solar plexus)
-                            let stmDrain = 0;
-                            if (primaryHit.target.category === 'BODY') {
-                                const baseDrain = BODY_STAMINA_DRAIN[primaryHit.target.id] ?? 8;
-                                stmDrain = Math.round(baseDrain * (cfg.heavy ? 1.10 : 0.90) * (0.55 + 0.45 * punchPower));
-                                defStamina.value = Math.max(0, defStamina.value - stmDrain);
-                                const isWindKnock = primaryHit.target.id === 'solar_plexus' || primaryHit.target.id === 'liver_ribs';
-                                defStamina.regenDelay = Math.max(defStamina.regenDelay, isWindKnock ? 0.95 : 0.60);
+                            // Structural injury damage (separate from regenerating HP, scales with collision velocity)
+                            let newInjury = null;
+                            if (isClean) {
+                                newInjury = applyStructuralDamage(defInjuries, primaryHit.target, cfg, punchPower, velMult);
                             }
 
-                            if (!matchState.ko) {
+                            // Body shots drain defender's stamina (worse with bruised/broken ribs or gut damage)
+                            let stmDrain = 0;
+                            if (primaryHit.target.category === 'BODY') {
+                                const baseDrain = BODY_STAMINA_DRAIN[primaryHit.target.id] ?? 6;
+                                const ribStg = getInjuryStage(defInjuries, 'ribs');
+                                const gutStg = getInjuryStage(defInjuries, 'body');
+                                const injStmMult = 1 + (ribStg === 2 ? 0.5 : ribStg === 1 ? 0.25 : 0) + (gutStg > 0 ? 0.2 : 0);
+                                stmDrain = Math.round(baseDrain * (cfg.heavy ? 1.10 : 0.90) * (0.55 + 0.45 * punchPower) * THREE.MathUtils.clamp(velMult, 0.55, 1.55) * injStmMult);
+                                defStamina.value = Math.max(0, defStamina.value - stmDrain);
+                                const isWindKnock = primaryHit.target.id === 'solar_plexus' || primaryHit.target.id === 'liver_ribs';
+                                defStamina.regenDelay = Math.max(defStamina.regenDelay, isWindKnock ? 1.05 : 0.65);
+                            }
+
+                            // Ultra-rare Instant KO & rare Knockdown checks (both scale higher as defender HP drops, still rare!)
+                            let isFlashKO = false;
+                            let isKnockdownShot = false;
+                            let koReason = null;
+                            const tId = primaryHit.target.id;
+                            const headInj = Math.max(getInjuryStage(defInjuries, 'jaw'), getInjuryStage(defInjuries, 'face'));
+                            const liverInj = getInjuryStage(defInjuries, 'ribs');
+                            const zoneInj = tId === 'liver_ribs' ? liverInj : headInj;
+                            const defHpCurr = isAttackerPlayer ? matchState.oppHp : matchState.playerHp;
+                            const defHpRatio = THREE.MathUtils.clamp(defHpCurr / MAX_HP, 0, 1);
+                            const defHpAfter = Math.max(0, defHpCurr - dmg);
+                            const defKdCount = isAttackerPlayer ? matchState.oppKnockdowns : matchState.playerKnockdowns;
+
+                            const isLeapingIn = isAttackerPlayer
+                                ? (playerLeap.active && playerLeap.kind === 'fwd')
+                                : (oppLeap.active && oppLeap.kind === 'fwd');
+                            const isDashingCross = state.active === 'cross' && isLeapingIn;
+                            const attLevelChange = isAttackerPlayer ? defenseState.levelChange : oppDefenseState.levelChange;
+                            const defLevelChange = isAttackerPlayer ? oppDefenseState.levelChange : defenseState.levelChange;
+                            const isDuckingUpper = (state.active === 'leftUpper' || state.active === 'rightUpper') && (defLevelChange > 0.35 || attLevelChange > 0.35);
+                            const isCounter = Boolean(defPunchState.active);
+                            const desDefYaw = Math.atan2(-(attacker.root.position.x - defender.root.position.x), -(attacker.root.position.z - defender.root.position.z));
+                            const angOffDeg = Math.abs(THREE.MathUtils.radToDeg(shortestAngleDelta(defender.root.rotation.y, desDefYaw)));
+                            const isAngleShot = angOffDeg > 28;
+                            const shotTag = isDashingCross ? 'Dashing '
+                                : isDuckingUpper ? 'Level-Change '
+                                : isCounter ? 'Counter '
+                                : isAngleShot ? 'Angle '
+                                : relClosingSpeed >= 6.8 ? 'Crushing '
+                                : 'Clean ';
+
+                            let setupBonus = 0;
+                            if (isDashingCross) setupBonus += 0.10;
+                            if (isDuckingUpper) setupBonus += 0.10;
+                            if (relClosingSpeed > 5.0) setupBonus += THREE.MathUtils.clamp((relClosingSpeed - 5.0) / 4.5, 0, 1) * 0.08;
+                            if (isCounter) setupBonus += 0.04;
+                            if (isAngleShot) setupBonus += 0.04;
+                            if (zoneInj === 1) setupBonus += 0.03;
+                            else if (zoneInj === 2) setupBonus += 0.07;
+                            if (defStamina.value < 25) setupBonus += 0.03;
+
+                            const eligibleSpecial = !matchState.ko && !knockdown.active && matchState.getupProtectTimer <= 0
+                                && isClean && cfg.heavy && punchPower >= 0.80 && relClosingSpeed >= 3.2
+                                && (tId === 'chin' || tId === 'liver_ribs' || (tId === 'cranium' && headInj >= 1));
+
+                            if (eligibleSpecial) {
+                                const lowHpFactor = THREE.MathUtils.clamp((0.65 - defHpRatio) / 0.65, 0, 1);
+                                // 1. Ultra-rare Instant KO (0.1% base; rises modestly when hurt/injured/low HP, capped at 14%)
+                                const koChance = Math.min(
+                                    0.14,
+                                    0.001 + setupBonus * (0.08 + 0.22 * lowHpFactor) + lowHpFactor * lowHpFactor * 0.035 + (defKdCount === 1 ? 0.015 : defKdCount >= 2 ? 0.04 : 0)
+                                );
+                                if (Math.random() < koChance) {
+                                    isFlashKO = true;
+                                    koReason = `${shotTag}${cfg.label} to the ${primaryHit.target.label}! (${velRounded.toFixed(1)} m/s)`;
+                                } else {
+                                    // 2. Rare Knockdown (0.8% base; rises more noticeably on setups & low HP, capped at 42%)
+                                    const kdChance = Math.min(
+                                        0.42,
+                                        0.008 + setupBonus * (0.35 + 0.65 * lowHpFactor) + lowHpFactor * 0.09 + (defKdCount === 1 ? 0.04 : defKdCount >= 2 ? 0.08 : 0)
+                                    );
+                                    if (Math.random() < kdChance) {
+                                        isKnockdownShot = true;
+                                        koReason = `${shotTag}${cfg.label} to the ${primaryHit.target.label}! (${velRounded.toFixed(1)} m/s)`;
+                                    }
+                                }
+                            }
+
+                            // 3. Health depletion -> Knockdown (rare KO on early drops; 3-knockdown rule = automatic KO/TKO)
+                            if (!matchState.ko && !knockdown.active && !isFlashKO && defHpAfter <= 0) {
+                                if (defKdCount >= MAX_KNOCKDOWNS - 1) {
+                                    isFlashKO = true;
+                                    koReason = `3-Knockdown Rule • ${cfg.label} to the ${primaryHit.target.label}!`;
+                                } else {
+                                    const koOnZeroChance = Math.min(
+                                        0.45,
+                                        0.04 + (defKdCount === 1 ? 0.14 : 0) + (cfg.heavy ? 0.04 : 0)
+                                        + (relClosingSpeed > 6.0 ? 0.05 : 0) + (zoneInj === 2 ? 0.08 : zoneInj === 1 ? 0.03 : 0)
+                                        + setupBonus * 0.18
+                                    );
+                                    if (Math.random() < koOnZeroChance) {
+                                        isFlashKO = true;
+                                        koReason = `${shotTag}${cfg.label} finished it! (${velRounded.toFixed(1)} m/s)`;
+                                    } else {
+                                        isKnockdownShot = true;
+                                        koReason = `${cfg.label} dropped ${isAttackerPlayer ? 'Opponent' : 'You'} • KD ${defKdCount + 1}/${MAX_KNOCKDOWNS}`;
+                                    }
+                                }
+                            }
+
+                            if (!matchState.ko && !knockdown.active) {
+                                const displayZone = isFlashKO ? 'KO!' : (isKnockdownShot ? 'KNOCKDOWN!' : (newInjury ? `${newInjury.label}!` : primaryHit.target.label));
                                 if (isAttackerPlayer) {
-                                    matchState.oppHp = Math.max(0, matchState.oppHp - dmg);
+                                    if (isFlashKO) {
+                                        dmg = Math.ceil(matchState.oppHp);
+                                        matchState.oppHp = 0;
+                                        audio.playImpact('HEAD', 1.65);
+                                        matchState.cameraShake = 0.085;
+                                        flashVignette('rgba(255, 255, 255, 0.5)', 0.42);
+                                    } else if (isKnockdownShot) {
+                                        matchState.oppHp = 0;
+                                    } else {
+                                        matchState.oppHp = Math.max(0, matchState.oppHp - dmg);
+                                        matchState.oppHpRegenDelay = Math.max(matchState.oppHpRegenDelay, isClean ? 3.8 : 1.5);
+                                    }
                                     matchState.stats.pDmg += dmg;
                                     if (isClean) matchState.stats.pHits += 1;
                                     else if (primaryHit.target.category === 'GUARD') matchState.stats.oBlocks += 1;
                                     updateHealthHUD();
                                     updateStaminaHUD();
-                                    showHitCallout(primaryHit.target.label, primaryHit.target.category, cfg.label, dmg, false, stmDrain);
+                                    updateInjuryHUD();
+                                    showHitCallout(displayZone, primaryHit.target.category, cfg.label, dmg, false, stmDrain, velRounded);
                                     if (netMode === 'host') {
-                                        sendNet({ type: 'hit', attacker: 'host', label: primaryHit.target.label, category: primaryHit.target.category, punchLabel: cfg.label, dmg, stmDrain, heavy: cfg.heavy });
+                                        sendNet({ type: 'hit', attacker: 'host', label: primaryHit.target.label, category: primaryHit.target.category, punchLabel: cfg.label, dmg, stmDrain, velMs: velRounded, heavy: cfg.heavy, newInjury: newInjury?.label || null, flashKO: isFlashKO });
                                     }
-                                    if (matchState.oppHp <= 0) triggerKO('player');
+                                    if (isFlashKO) triggerKO('player', koReason);
+                                    else if (isKnockdownShot) triggerKnockdown('opponent', koReason);
                                 } else {
-                                    matchState.playerHp = Math.max(0, matchState.playerHp - dmg);
+                                    if (isFlashKO) {
+                                        dmg = Math.ceil(matchState.playerHp);
+                                        matchState.playerHp = 0;
+                                        audio.playImpact('HEAD', 1.65);
+                                        matchState.cameraShake = 0.095;
+                                        flashVignette('rgba(255, 255, 255, 0.55)', 0.45);
+                                    } else if (isKnockdownShot) {
+                                        matchState.playerHp = 0;
+                                    } else {
+                                        matchState.playerHp = Math.max(0, matchState.playerHp - dmg);
+                                        matchState.playerHpRegenDelay = Math.max(matchState.playerHpRegenDelay, isClean ? 3.8 : 1.5);
+                                    }
                                     matchState.stats.oDmg += dmg;
-                                    if (isClean) {
+                                    if (!isFlashKO && !isKnockdownShot) {
+                                        if (isClean) {
+                                            matchState.stats.oHits += 1;
+                                            matchState.cameraShake = Math.min(0.065, (cfg.heavy ? 0.052 : 0.030) * (0.6 + 0.4 * punchPower) * THREE.MathUtils.clamp(velMult, 0.5, 1.4));
+                                            flashVignette(cfg.heavy ? 'rgba(225, 29, 72, 0.55)' : 'rgba(244, 63, 94, 0.35)', 0.28);
+                                        } else if (primaryHit.target.category === 'GUARD') {
+                                            matchState.stats.pBlocks += 1;
+                                            matchState.cameraShake = Math.min(0.025, 0.016);
+                                            flashVignette('rgba(56, 189, 248, 0.28)', 0.16);
+                                        }
+                                    } else {
                                         matchState.stats.oHits += 1;
-                                        matchState.cameraShake = Math.min(0.065, (cfg.heavy ? 0.052 : 0.030) * (0.6 + 0.4 * punchPower));
-                                        flashVignette(cfg.heavy ? 'rgba(225, 29, 72, 0.55)' : 'rgba(244, 63, 94, 0.35)', 0.28);
-                                    } else if (primaryHit.target.category === 'GUARD') {
-                                        matchState.stats.pBlocks += 1;
-                                        matchState.cameraShake = Math.min(0.025, 0.016);
-                                        flashVignette('rgba(56, 189, 248, 0.28)', 0.16);
                                     }
                                     updateHealthHUD();
                                     updateStaminaHUD();
-                                    showHitCallout(primaryHit.target.label, primaryHit.target.category, cfg.label, dmg, true, stmDrain);
+                                    updateInjuryHUD();
+                                    showHitCallout(displayZone, primaryHit.target.category, cfg.label, dmg, true, stmDrain, velRounded);
                                     if (netMode === 'host') {
-                                        sendNet({ type: 'hit', attacker: 'guest', label: primaryHit.target.label, category: primaryHit.target.category, punchLabel: cfg.label, dmg, stmDrain, heavy: cfg.heavy });
+                                        sendNet({ type: 'hit', attacker: 'guest', label: primaryHit.target.label, category: primaryHit.target.category, punchLabel: cfg.label, dmg, stmDrain, velMs: velRounded, heavy: cfg.heavy, newInjury: newInjury?.label || null, flashKO: isFlashKO });
                                     }
-                                    if (matchState.playerHp <= 0) triggerKO('opponent');
+                                    if (isFlashKO) triggerKO('opponent', koReason);
+                                    else if (isKnockdownShot) triggerKnockdown('player', koReason);
                                 }
                             }
                         }
@@ -3969,7 +5346,17 @@
                         return maxPen;
                     };
 
-                    if (state.phase === 'extend') {
+                    if (state.phase === 'windup') {
+                        // Exhausted startup delay when stamina is very low (< 30%)
+                        state.phaseTimer += dt;
+                        state.progress = 0;
+                        attacker.updatePose(buildAttPose());
+                        if (state.phaseTimer >= state.windupDur) {
+                            state.phase = 'extend';
+                            state.phaseTimer = 0;
+                            audio.playWhoosh(cfg.heavy);
+                        }
+                    } else if (state.phase === 'extend') {
                         const activeDeflect = cfg.hand === 'left' ? state.deflectionLeft : state.deflectionRight;
                         const contactDrag = 1 - THREE.MathUtils.clamp(activeDeflect.length() * 3.0, 0, 0.48);
                         state.phaseTimer += dt * contactDrag;
@@ -4035,36 +5422,102 @@
                 stepPunchMachine(punchState, player, opponent, oppRecoil, oppGuardPush, oppKnockbackVel, true, buildP, buildO);
                 stepPunchMachine(oppPunchState, opponent, player, playerRecoil, playerGuardPush, playerKnockbackVel, false, buildO, buildP);
 
-                // Tick stamina regen & decay streaks for both fighters
-                tickStaminaRegen(playerStamina, Boolean(punchState.active), footwork.active, defenseState.shell > 0.35, defenseState.levelChange > 0.35, dt);
-                tickStaminaRegen(oppStamina, Boolean(oppPunchState.active), oppFootwork.active, oppDefenseState.shell > 0.35, oppDefenseState.levelChange > 0.35, dt);
+                // Record post-pose world velocities for next frame's 3D collision-velocity calculation
+                updateKinematicsTracker(playerKinematics, player, dt);
+                updateKinematicsTracker(oppKinematics, opponent, dt);
+
+                // Tick stamina regen & decay streaks for both fighters (injuries slow recovery)
+                tickStaminaRegen(playerStamina, Boolean(punchState.active), footwork.active, defenseState.shell > 0.35, defenseState.levelChange > 0.35, dt, playerInjuries);
+                tickStaminaRegen(oppStamina, Boolean(oppPunchState.active), oppFootwork.active, oppDefenseState.shell > 0.35, oppDefenseState.levelChange > 0.35, dt, oppInjuries);
                 updateStaminaHUD();
+
+                // Slow health regeneration + facial cut bleed ticks (paused during knockdowns)
+                if (!matchState.ko && !knockdown.active) {
+                    let hpChanged = false;
+                    if (matchState.playerHpRegenDelay > 0) {
+                        matchState.playerHpRegenDelay = Math.max(0, matchState.playerHpRegenDelay - dt);
+                    } else if (matchState.playerHp < MAX_HP) {
+                        const pRate = playerStamina.value > 70 ? 2.0 : playerStamina.value < 30 ? 0.5 : 1.2;
+                        matchState.playerHp = Math.min(MAX_HP, matchState.playerHp + pRate * dt);
+                        hpChanged = true;
+                    }
+                    if (matchState.oppHpRegenDelay > 0) {
+                        matchState.oppHpRegenDelay = Math.max(0, matchState.oppHpRegenDelay - dt);
+                    } else if (matchState.oppHp < MAX_HP) {
+                        const oRate = oppStamina.value > 70 ? 2.0 : oppStamina.value < 30 ? 0.5 : 1.2;
+                        matchState.oppHp = Math.min(MAX_HP, matchState.oppHp + oRate * dt);
+                        hpChanged = true;
+                    }
+
+                    // Active facial cuts slowly bleed HP (cannot trigger a KD/KO by themselves)
+                    bleedTickTimer += dt;
+                    if (bleedTickTimer >= 2.5) {
+                        bleedTickTimer = 0;
+                        const pCut = getInjuryStage(playerInjuries, 'face');
+                        const oCut = getInjuryStage(oppInjuries, 'face');
+                        if (pCut > 0 && matchState.playerHp > 1) {
+                            matchState.playerHp = Math.max(1, matchState.playerHp - (pCut === 2 ? 1.5 : 0.6));
+                            hpChanged = true;
+                        }
+                        if (oCut > 0 && matchState.oppHp > 1) {
+                            matchState.oppHp = Math.max(1, matchState.oppHp - (oCut === 2 ? 1.5 : 0.6));
+                            hpChanged = true;
+                        }
+                    }
+
+                    if (hpChanged) updateHealthHUD();
+                }
 
                 // Broadcast authoritative state snapshot to Guest (~28 Hz)
                 if (netMode === 'host' && conn && conn.open) {
                     netSendTimer += dt;
                     if (netSendTimer >= 0.036) {
                         netSendTimer = 0;
+                        const r3 = (v) => Math.round(safeNum(v) * 1000) / 1000;
+                        const encodeAim = (a) => (a && a.mid && a.end)
+                            ? [r3(a.mid.x), r3(a.mid.y), r3(a.mid.z), r3(a.end.x), r3(a.end.y), r3(a.end.z)]
+                            : null;
+                        const encodeFoot = (v) => v ? [r3(v.x), r3(v.y), r3(v.z)] : null;
                         sendNet({
                             type: 'state',
                             p: {
-                                x: player.root.position.x, z: player.root.position.z, rot: player.root.rotation.y,
-                                hp: matchState.playerHp, stm: playerStamina.value,
-                                punch: punchState.active, prog: punchState.progress,
-                                shell: defenseState.shell, level: defenseState.levelChange,
-                                slipL: slipState.left, slipR: slipState.right,
-                                recoilX: playerRecoil.x, recoilZ: playerRecoil.z
+                                x: r3(player.root.position.x), z: r3(player.root.position.z), rot: r3(player.root.rotation.y),
+                                hp: matchState.playerHp, stm: Math.round(playerStamina.value * 10) / 10,
+                                inj: { jaw: Math.round(playerInjuries.jaw), face: Math.round(playerInjuries.face), ribs: Math.round(playerInjuries.ribs), body: Math.round(playerInjuries.body) },
+                                punch: punchState.active, prog: r3(punchState.progress),
+                                shell: r3(defenseState.shell), level: r3(defenseState.levelChange),
+                                slipL: r3(slipState.left), slipR: r3(slipState.right),
+                                recoilX: r3(playerRecoil.x), recoilZ: r3(playerRecoil.z),
+                                dip: r3(footwork.pelvisDip),
+                                lf: encodeFoot(footwork.leftFootOffset),
+                                rf: encodeFoot(footwork.rightFootOffset),
+                                aim: encodeAim(punchState.aimTarget)
                             },
                             o: {
-                                x: opponent.root.position.x, z: opponent.root.position.z, rot: opponent.root.rotation.y,
-                                hp: matchState.oppHp, stm: oppStamina.value,
-                                punch: oppPunchState.active, prog: oppPunchState.progress,
-                                shell: oppDefenseState.shell, level: oppDefenseState.levelChange,
-                                slipL: oppSlipState.left, slipR: oppSlipState.right,
-                                recoilX: oppRecoil.x, recoilZ: oppRecoil.z
+                                x: r3(opponent.root.position.x), z: r3(opponent.root.position.z), rot: r3(opponent.root.rotation.y),
+                                hp: matchState.oppHp, stm: Math.round(oppStamina.value * 10) / 10,
+                                inj: { jaw: Math.round(oppInjuries.jaw), face: Math.round(oppInjuries.face), ribs: Math.round(oppInjuries.ribs), body: Math.round(oppInjuries.body) },
+                                punch: oppPunchState.active, prog: r3(oppPunchState.progress),
+                                shell: r3(oppDefenseState.shell), level: r3(oppDefenseState.levelChange),
+                                slipL: r3(oppSlipState.left), slipR: r3(oppSlipState.right),
+                                recoilX: r3(oppRecoil.x), recoilZ: r3(oppRecoil.z),
+                                dip: r3(oppFootwork.pelvisDip),
+                                lf: encodeFoot(oppFootwork.leftFootOffset),
+                                rf: encodeFoot(oppFootwork.rightFootOffset),
+                                aim: encodeAim(oppPunchState.aimTarget)
                             },
                             ko: matchState.ko,
-                            winner: matchState.winner
+                            winner: matchState.winner,
+                            pkd: matchState.playerKnockdowns,
+                            okd: matchState.oppKnockdowns,
+                            kd: knockdown.active ? {
+                                active: true,
+                                target: knockdown.target,
+                                count: knockdown.count,
+                                rec: r3(knockdown.recovery),
+                                reason: knockdown.reason,
+                                fall: r3(knockdown.fallAnim)
+                            } : { active: false }
                         });
                     }
                 }
@@ -4088,22 +5541,25 @@
                     // 1st-Person POV attached to eyeAnchor, following player's OWN facing so angles are truly felt!
                     const eyeWorld = new THREE.Vector3().setFromMatrixPosition(player.eyeAnchor.matrixWorld);
                     const oppHeadWorld = new THREE.Vector3().setFromMatrixPosition(opponent.head.matrixWorld);
-                    const playerFwdWorld = new THREE.Vector3(
-                        -Math.sin(player.root.rotation.y),
-                        0,
-                        -Math.cos(player.root.rotation.y)
-                    );
-                    const lookDist = Math.max(0.95, dist);
-                    const lookTarget = eyeWorld.clone().addScaledVector(playerFwdWorld, lookDist);
-                    lookTarget.y = THREE.MathUtils.lerp(eyeWorld.y - 0.04, oppHeadWorld.y - 0.04, 0.72);
-                    camera.position.copy(eyeWorld);
-                    if (matchState.cameraShake > 0) {
-                        const s = matchState.cameraShake;
-                        camera.position.x += (Math.random() - 0.5) * s;
-                        camera.position.y += (Math.random() - 0.5) * s;
-                        camera.position.z += (Math.random() - 0.5) * s * 0.5;
+                    if (Number.isFinite(eyeWorld.x) && Number.isFinite(eyeWorld.y) && Number.isFinite(eyeWorld.z)) {
+                        const playerFwdWorld = new THREE.Vector3(
+                            -Math.sin(player.root.rotation.y),
+                            0,
+                            -Math.cos(player.root.rotation.y)
+                        );
+                        const lookDist = Math.max(0.95, dist);
+                        const lookTarget = eyeWorld.clone().addScaledVector(playerFwdWorld, lookDist);
+                        const targetY = Number.isFinite(oppHeadWorld.y) ? oppHeadWorld.y - 0.04 : eyeWorld.y - 0.04;
+                        lookTarget.y = THREE.MathUtils.clamp(THREE.MathUtils.lerp(eyeWorld.y - 0.04, targetY, 0.72), 0.85, 2.0);
+                        camera.position.copy(eyeWorld);
+                        if (matchState.cameraShake > 0) {
+                            const s = matchState.cameraShake;
+                            camera.position.x += (Math.random() - 0.5) * s;
+                            camera.position.y += (Math.random() - 0.5) * s;
+                            camera.position.z += (Math.random() - 0.5) * s * 0.5;
+                        }
+                        camera.lookAt(lookTarget);
                     }
-                    camera.lookAt(lookTarget);
                 } else if (cameraModeIdx === 1) {
                     // Side Broadcast View
                     const mid = new THREE.Vector3()
