@@ -215,7 +215,7 @@
                     Host Match
                 </button>
                 <div class="flex items-center gap-1.5">
-                    <input id="net-code-input" type="text" maxlength="12" placeholder="BOX-1234"
+                    <input id="net-code-input" type="text" maxlength="12" placeholder="1234"
                         class="flex-1 bg-slate-900/90 border border-slate-600/80 rounded-xl px-2.5 py-2 text-xs font-mono font-bold uppercase text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 select-text" />
                     <button id="btn-join" class="game-btn rounded-xl px-3.5 py-2 text-xs font-extrabold uppercase tracking-wider text-sky-300 hover:text-white cursor-pointer">
                         Join
@@ -229,7 +229,7 @@
                 <div id="net-code-row" class="hidden flex items-center justify-between bg-slate-900/80 border border-emerald-500/40 rounded-xl px-3 py-2">
                     <div>
                         <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Room Code</div>
-                        <div id="net-room-code" class="text-sm font-mono font-black text-emerald-300 tracking-wider">BOX-0000</div>
+                        <div id="net-room-code" class="text-sm font-mono font-black text-emerald-300 tracking-wider">0000</div>
                     </div>
                     <button id="btn-copy-code" class="game-btn rounded-lg px-2.5 py-1 text-[10px] font-extrabold text-white cursor-pointer">Copy</button>
                 </div>
@@ -1188,7 +1188,7 @@
                     id: 'solar_plexus',
                     label: 'SOLAR PLEXUS',
                     category: 'BODY',
-                    radius: 0.052,
+                    radius: 0.044,
                     offset: new THREE.Vector3(0, 0.19, -0.095)
                 });
                 this.registerHitbox(this.torso, {
@@ -1210,13 +1210,21 @@
                     offset: new THREE.Vector3(-0.135, 0.18, -0.03)
                 });
                 this.registerHitbox(this.torso, {
-                    id: 'liver_ribs',
-                    label: 'LIVER / REAR RIBS',
+                    id: 'rear_ribs',
+                    label: 'REAR RIBS / FLANK',
                     category: 'BODY',
-                    radius: 0.072,
+                    radius: 0.068,
                     length: 0.14,
                     axis: 'y',
-                    offset: new THREE.Vector3(0.135, 0.17, -0.03)
+                    offset: new THREE.Vector3(0.135, 0.18, -0.03)
+                });
+                // Small anatomical liver sweet spot (similar size to solar plexus, tucked under right lower ribcage)
+                this.registerHitbox(this.torso, {
+                    id: 'liver_ribs',
+                    label: 'LIVER',
+                    category: 'BODY',
+                    radius: 0.042,
+                    offset: new THREE.Vector3(0.120, 0.145, -0.068)
                 });
                 this.registerHitbox(this.torso, {
                     id: 'upper_back',
@@ -1389,11 +1397,18 @@
                         offset: new THREE.Vector3(0, this.upperArmLen * 0.5, 0)
                     });
 
-                    // Elbow joint
+                    // Elbow joint & elbow guard hitbox (protects ribs/liver when tucked!)
                     const elbowGroup = new THREE.Group();
                     this.root.add(elbowGroup);
                     const elbowMesh = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), skinMat);
                     elbowGroup.add(elbowMesh);
+                    this.registerHitbox(elbowGroup, {
+                        id: `${prefix}_elbow`,
+                        label: `${sideTag} ELBOW GUARD`,
+                        category: 'GUARD',
+                        radius: 0.056,
+                        offset: new THREE.Vector3(0, 0, 0)
+                    });
 
                     // Forearm
                     const forearmGroup = new THREE.Group();
@@ -1408,8 +1423,8 @@
                         id: `${prefix}_forearm`,
                         label: `${sideTag} FOREARM GUARD`,
                         category: 'GUARD',
-                        radius: 0.042,
-                        length: this.forearmLen * 0.72,
+                        radius: 0.044,
+                        length: this.forearmLen * 0.88,
                         offset: new THREE.Vector3(0, this.forearmLen * 0.5, 0)
                     });
 
@@ -2142,8 +2157,8 @@
             const MIN_MAX_STAMINA = 45;
             const STEP_STAMINA_COST = 0.4;
             const GLIDE_STAMINA_RATE = 0.0; // Recover while gliding/moving smoothly!
-            const LEAP_FWD_STAMINA_COST = 2.8;
-            const LEAP_ANGLE_STAMINA_COST = 3.2;
+            const LEAP_FWD_STAMINA_COST = 6.5;
+            const LEAP_ANGLE_STAMINA_COST = 7.5;
             const SLIP_STAMINA_COST = 0.4;
             const LEVEL_STAMINA_COST = 0.3;
 
@@ -2162,6 +2177,7 @@
                 liver_ribs: 6,        // instant sting + Liver DoT chunks & delayed KD chance!
                 solar_plexus: 18,     // big instant chunk drained
                 lead_ribs: 5,
+                rear_ribs: 5,
                 upper_chest: 3,
                 upper_back: 3
             };
@@ -2170,6 +2186,7 @@
                 solar_plexus: 1.6,
                 liver_ribs: 1.3,
                 lead_ribs: 0.9,
+                rear_ribs: 0.9,
                 upper_chest: 0.6,
                 upper_back: 0.6
             };
@@ -2177,9 +2194,10 @@
             const ZONE_DAMAGE_MULT = {
                 chin: 1.15,
                 cranium: 1.0,
-                liver_ribs: 1.15,
+                liver_ribs: 1.20,
                 solar_plexus: 1.05,
                 lead_ribs: 0.90,
+                rear_ribs: 0.90,
                 upper_chest: 0.90,
                 upper_back: 0.85,
                 neck: 0.60,
@@ -2191,6 +2209,7 @@
                 chin: 'jaw',
                 cranium: 'face',
                 lead_ribs: 'ribs',
+                rear_ribs: 'ribs',
                 liver_ribs: 'ribs',
                 solar_plexus: 'body',
                 upper_chest: 'body',
@@ -2258,10 +2277,11 @@
                     sameHandStreak: 0,
                     regenDelay: 0,
                     exhaustedTimer: 0,
-                    // Liver DoT state (random chunks over randomized duration, rising instant KD chance per tick)
+                    // Liver DoT state (glancing/partial liver hits, max 7 ticks, rising instant KD chance per tick)
                     liverDotTimer: 0,
                     liverDotTickIn: 0,
                     liverDotTicks: 0,
+                    liverDotRemaining: 0,
                     liverDotPower: 1.0,
                     lastMult: 1.0,
                     lastCost: 0
@@ -2374,7 +2394,7 @@
                     st.sameHandStreak = 0;
                     st.lastHand = null;
                 }
-                if (isPunching || isDashingOrPivot) return;
+                if (isPunching || isDashingOrPivot || st.liverDotRemaining > 0) return;
                 if (st.regenDelay > 0) {
                     st.regenDelay = Math.max(0, st.regenDelay - dt);
                     return;
@@ -2638,7 +2658,8 @@
                 const chin = toLocal(defender.getHitboxById('chin'));
                 const cranium = toLocal(defender.getHitboxById('cranium'));
                 const solar = toLocal(defender.getHitboxById('solar_plexus'));
-                const liver = toLocal(defender.getHitboxById('liver_ribs'));
+                const rearRibs = toLocal(defender.getHitboxById('rear_ribs'));
+                const liver = rearRibs || toLocal(defender.getHitboxById('liver_ribs'));
                 const leadRibs = toLocal(defender.getHitboxById('lead_ribs'));
                 const defLeadGlove = toLocal(defender.getHitboxById('left_glove'));
                 const defRearGlove = toLocal(defender.getHitboxById('right_glove'));
@@ -2766,9 +2787,23 @@
                 }
 
                 contacts.sort((a, b) => b.score - a.score);
+                let primaryHit = contacts.length > 0 ? contacts[0] : null;
+                // Prioritize the small liver sweet spot when directly struck on the right flank;
+                // a deeply tucked rear elbow/forearm (penetration >= 0.022) still cleanly blocks the liver,
+                // while a lighter graze (0.008–0.022) slips through as a glancing liver shot.
+                if (primaryHit && primaryHit.target.id === 'rear_ribs') {
+                    const liverHit = contacts.find((c) => c.target.id === 'liver_ribs' && c.penetration >= 0.008);
+                    if (liverHit) primaryHit = liverHit;
+                }
+                if (primaryHit && primaryHit.target.id === 'liver_ribs') {
+                    const hardElbowBlock = contacts.find((c) =>
+                        (c.target.id === 'right_elbow' || c.target.id === 'right_forearm') && c.penetration >= 0.022
+                    );
+                    if (hardElbowBlock) primaryHit = hardElbowBlock;
+                }
                 return {
                     contacts,
-                    primaryHit: contacts.length > 0 ? contacts[0] : null
+                    primaryHit
                 };
             }
 
@@ -2959,6 +2994,7 @@
                     matchState.playerHpRegenDelay = 2.0;
                     playerStamina.liverDotTimer = 0;
                     playerStamina.liverDotTicks = 0;
+                    playerStamina.liverDotRemaining = 0;
                     playerStamina.exhaustedTimer = Math.min(playerStamina.exhaustedTimer, 1.5);
                     playerStamina.value = Math.min(playerStamina.max, Math.max(playerStamina.value, stmRestore));
                 } else {
@@ -2966,6 +3002,7 @@
                     matchState.oppHpRegenDelay = 2.0;
                     oppStamina.liverDotTimer = 0;
                     oppStamina.liverDotTicks = 0;
+                    oppStamina.liverDotRemaining = 0;
                     oppStamina.exhaustedTimer = Math.min(oppStamina.exhaustedTimer, 1.5);
                     oppStamina.value = Math.min(oppStamina.max, Math.max(oppStamina.value, stmRestore));
                 }
@@ -3589,9 +3626,9 @@
                 footwork.vel.set(0, 0, 0);
 
                 if (kind === 'fwd' || kind === 'back') {
-                    playerLeap.duration = 0.24;
+                    playerLeap.duration = 0.21;
                     playerLeap.pushFoot = kind === 'fwd' ? 'right' : 'left';
-                    const leapDist = kind === 'fwd' ? 0.58 : -0.62;
+                    const leapDist = kind === 'fwd' ? 0.34 : -0.36;
                     const target = player.root.position.clone().addScaledVector(toOpp, leapDist);
                     const diffFromOpp = new THREE.Vector3().subVectors(target, opponent.root.position).setY(0);
                     if (diffFromOpp.length() < 0.74) {
@@ -3609,13 +3646,13 @@
                     spendMovementStamina(playerStamina, LEAP_FWD_STAMINA_COST, 0.24, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left', 1.2);
                     footwork.stateLabel = kind === 'fwd' ? 'LEAP IN' : 'LEAP OUT';
                 } else {
-                    // Lateral explosive leap to cut an angle around the opponent
-                    playerLeap.duration = 0.27;
+                    // Crisp boxing pivot to cut a subtle angle without orbiting wildly
+                    playerLeap.duration = 0.22;
                     playerLeap.pushFoot = kind === 'left' ? 'right' : 'left';
                     playerLeap.orbitCenter.copy(opponent.root.position);
                     const rel = new THREE.Vector3().subVectors(player.root.position, opponent.root.position).setY(0);
                     playerLeap.startRadius = Math.max(0.76, rel.length());
-                    playerLeap.endRadius = THREE.MathUtils.clamp(playerLeap.startRadius * 0.94, 0.78, 1.32);
+                    playerLeap.endRadius = THREE.MathUtils.clamp(playerLeap.startRadius * 0.97, 0.78, 1.32);
                     playerLeap.startAngle = Math.atan2(rel.x, rel.z);
                     // Right arrow orbits counter-clockwise (-angle in atan2(x,z) viewed from behind) -> check cross product
                     const rightVec = new THREE.Vector3(-toOpp.z, 0, toOpp.x);
@@ -3628,9 +3665,9 @@
                         Math.cos(testAngle) - Math.cos(playerLeap.startAngle)
                     );
                     const angleSign = testDelta.dot(desiredDir) >= 0 ? 1 : -1;
-                    playerLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(52);
-                    spendMovementStamina(playerStamina, LEAP_ANGLE_STAMINA_COST, 0.26, `leap_${kind}`, kind, 1.2);
-                    footwork.stateLabel = kind === 'left' ? 'ANGLE LEFT' : 'ANGLE RIGHT';
+                    playerLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(30);
+                    spendMovementStamina(playerStamina, LEAP_ANGLE_STAMINA_COST, 0.28, `leap_${kind}`, kind, 1.2);
+                    footwork.stateLabel = kind === 'left' ? 'PIVOT LEFT' : 'PIVOT RIGHT';
                 }
 
                 // Trigger a brief reaction lag on the opponent so your angle actually opens up their flank!
@@ -3767,7 +3804,10 @@
             }
 
             function makeRoomCode() {
-                return 'BOX-' + Math.floor(1000 + Math.random() * 9000);
+                return String(Math.floor(1000 + Math.random() * 9000));
+            }
+            function toPeerId(code) {
+                return 'bxp-' + String(code || '').trim().toUpperCase().replace(/^BOX-/i, '');
             }
 
             function startOppLeap(kind) {
@@ -3784,9 +3824,9 @@
                 if (oppFootwork.vel) oppFootwork.vel.set(0, 0, 0);
 
                 if (kind === 'fwd' || kind === 'back') {
-                    oppLeap.duration = 0.24;
+                    oppLeap.duration = 0.21;
                     oppLeap.pushFoot = kind === 'fwd' ? 'right' : 'left';
-                    const target = opponent.root.position.clone().addScaledVector(toPlayer, kind === 'fwd' ? 0.58 : -0.62);
+                    const target = opponent.root.position.clone().addScaledVector(toPlayer, kind === 'fwd' ? 0.34 : -0.36);
                     const diffFromPlayer = new THREE.Vector3().subVectors(target, player.root.position).setY(0);
                     if (diffFromPlayer.length() < 0.74) {
                         diffFromPlayer.normalize().multiplyScalar(0.74);
@@ -3802,12 +3842,12 @@
                     oppLeap.targetPos.copy(target);
                     spendMovementStamina(oppStamina, LEAP_FWD_STAMINA_COST, 0.24, `leap_${kind}`, kind === 'fwd' ? 'right' : 'left', 1.2);
                 } else {
-                    oppLeap.duration = 0.27;
+                    oppLeap.duration = 0.22;
                     oppLeap.pushFoot = kind === 'left' ? 'right' : 'left';
                     oppLeap.orbitCenter.copy(player.root.position);
                     const rel = new THREE.Vector3().subVectors(opponent.root.position, player.root.position).setY(0);
                     oppLeap.startRadius = Math.max(0.76, rel.length());
-                    oppLeap.endRadius = THREE.MathUtils.clamp(oppLeap.startRadius * 0.94, 0.78, 1.32);
+                    oppLeap.endRadius = THREE.MathUtils.clamp(oppLeap.startRadius * 0.97, 0.78, 1.32);
                     oppLeap.startAngle = Math.atan2(rel.x, rel.z);
                     const rightVec = new THREE.Vector3(-toPlayer.z, 0, toPlayer.x);
                     const desiredDir = rightVec.clone().multiplyScalar(kind === 'right' ? 1 : -1);
@@ -3818,8 +3858,8 @@
                         Math.cos(testAngle) - Math.cos(oppLeap.startAngle)
                     );
                     const angleSign = testDelta.dot(desiredDir) >= 0 ? 1 : -1;
-                    oppLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(52);
-                    spendMovementStamina(oppStamina, LEAP_ANGLE_STAMINA_COST, 0.26, `leap_${kind}`, kind, 1.2);
+                    oppLeap.deltaAngle = angleSign * THREE.MathUtils.degToRad(30);
+                    spendMovementStamina(oppStamina, LEAP_ANGLE_STAMINA_COST, 0.28, `leap_${kind}`, kind, 1.2);
                     footwork.turnDelay = 0; // opponent took an angle on host!
                 }
                 audio.playWhoosh(false);
@@ -4015,10 +4055,10 @@
                 netCodeRowEl?.classList.remove('hidden');
                 if (netRoleLabelEl) netRoleLabelEl.textContent = 'ROLE: HOST (WAITING)';
 
-                peer = new Peer(code);
-                peer.on('open', (id) => {
-                    if (netRoomCodeEl) netRoomCodeEl.textContent = id;
-                    setNetStatus(`Waiting for friend (${id})…`, 'amber');
+                peer = new Peer(toPeerId(code));
+                peer.on('open', () => {
+                    if (netRoomCodeEl) netRoomCodeEl.textContent = code;
+                    setNetStatus(`Waiting for friend (${code})…`, 'amber');
                 });
                 peer.on('connection', (c) => {
                     if (conn && conn.open) {
@@ -4037,13 +4077,13 @@
                     setNetStatus('PeerJS failed to load (check internet/CDN).', 'red');
                     return;
                 }
-                const rawCode = (netCodeInputEl?.value || '').trim().toUpperCase();
-                if (!rawCode) {
-                    setNetStatus('Enter a room code like BOX-1234.', 'amber');
+                const cleanCode = (netCodeInputEl?.value || '').trim().toUpperCase().replace(/^BOX-/i, '');
+                if (!cleanCode) {
+                    setNetStatus('Enter a room code like 1234.', 'amber');
                     return;
                 }
-                disconnectNet(`Connecting to ${rawCode}…`);
-                setNetStatus(`Connecting to ${rawCode}…`, 'amber');
+                disconnectNet(`Connecting to ${cleanCode}…`);
+                setNetStatus(`Connecting to ${cleanCode}…`, 'amber');
                 netOfflineEl?.classList.add('hidden');
                 netActiveEl?.classList.remove('hidden');
                 netCodeRowEl?.classList.add('hidden');
@@ -4051,12 +4091,12 @@
 
                 peer = new Peer();
                 peer.on('open', () => {
-                    const c = peer.connect(rawCode, { reliable: true });
+                    const c = peer.connect(toPeerId(cleanCode), { reliable: true });
                     c.on('open', () => bindConn(c, 'guest'));
                     c.on('error', (err) => disconnectNet(`Join error: ${err?.message || err}`));
                 });
                 peer.on('error', (err) => {
-                    disconnectNet(`Could not join ${rawCode}: ${err?.type || err?.message || err}`);
+                    disconnectNet(`Could not join ${cleanCode}: ${err?.type || err?.message || err}`);
                 });
             }
 
@@ -4552,26 +4592,24 @@
                         const arc = Math.sin(t * Math.PI);
                         const dirZ = playerLeap.kind === 'fwd' ? -1 : 1;
                         if (playerLeap.pushFoot === 'right') {
-                            // Push off rear right foot, drive lead left foot forward quickly
-                            footwork.leftFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
-                            footwork.rightFootOffset.set(0, Math.max(0, t - 0.35) * Math.sin(Math.min(1, Math.max(0, (t - 0.35) / 0.65)) * Math.PI) * 0.045, -dirZ * arc * 0.08);
+                            footwork.leftFootOffset.set(0, arc * 0.048, dirZ * arc * 0.075);
+                            footwork.rightFootOffset.set(0, Math.max(0, t - 0.35) * Math.sin(Math.min(1, Math.max(0, (t - 0.35) / 0.65)) * Math.PI) * 0.028, -dirZ * arc * 0.05);
                         } else {
-                            // Push off lead left foot, drive rear right foot backward quickly
-                            footwork.rightFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
-                            footwork.leftFootOffset.set(0, Math.max(0, t - 0.35) * Math.sin(Math.min(1, Math.max(0, (t - 0.35) / 0.65)) * Math.PI) * 0.045, -dirZ * arc * 0.08);
+                            footwork.rightFootOffset.set(0, arc * 0.048, dirZ * arc * 0.075);
+                            footwork.leftFootOffset.set(0, Math.max(0, t - 0.35) * Math.sin(Math.min(1, Math.max(0, (t - 0.35) / 0.65)) * Math.PI) * 0.028, -dirZ * arc * 0.05);
                         }
-                        footwork.pelvisDip = -Math.sin(t * Math.PI) * 0.036;
+                        footwork.pelvisDip = -Math.sin(t * Math.PI) * 0.018;
                     } else {
-                        // Orbit swiftly around opponent to take an angle
+                        // Crisp tight pivot around opponent to take a subtle angle
                         const r = THREE.MathUtils.lerp(playerLeap.startRadius, playerLeap.endRadius, ease);
                         const ang = playerLeap.startAngle + playerLeap.deltaAngle * ease;
                         player.root.position.x = THREE.MathUtils.clamp(playerLeap.orbitCenter.x + Math.sin(ang) * r, -2.52, 2.52);
                         player.root.position.z = THREE.MathUtils.clamp(playerLeap.orbitCenter.z + Math.cos(ang) * r, -2.52, 2.52);
                         const arc = Math.sin(t * Math.PI);
                         const sideSign = playerLeap.kind === 'right' ? 1 : -1;
-                        footwork.leftFootOffset.set(sideSign * arc * 0.095, arc * 0.075, 0);
-                        footwork.rightFootOffset.set(-sideSign * arc * 0.065, arc * 0.042, 0);
-                        footwork.pelvisDip = -arc * 0.042;
+                        footwork.leftFootOffset.set(sideSign * arc * 0.055, arc * 0.042, 0);
+                        footwork.rightFootOffset.set(-sideSign * arc * 0.036, arc * 0.024, 0);
+                        footwork.pelvisDip = -arc * 0.020;
                     }
 
                     // Keep spacing safe from opponent during leap
@@ -4718,13 +4756,13 @@
                         const arc = Math.sin(t * Math.PI);
                         const dirZ = oppLeap.kind === 'fwd' ? -1 : 1;
                         if (oppLeap.pushFoot === 'right') {
-                            oppFootwork.leftFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
-                            oppFootwork.rightFootOffset.set(0, Math.max(0, t - 0.35) * 0.045, -dirZ * arc * 0.08);
+                            oppFootwork.leftFootOffset.set(0, arc * 0.048, dirZ * arc * 0.075);
+                            oppFootwork.rightFootOffset.set(0, Math.max(0, t - 0.35) * 0.028, -dirZ * arc * 0.05);
                         } else {
-                            oppFootwork.rightFootOffset.set(0, arc * 0.088, dirZ * arc * 0.12);
-                            oppFootwork.leftFootOffset.set(0, Math.max(0, t - 0.35) * 0.045, -dirZ * arc * 0.08);
+                            oppFootwork.rightFootOffset.set(0, arc * 0.048, dirZ * arc * 0.075);
+                            oppFootwork.leftFootOffset.set(0, Math.max(0, t - 0.35) * 0.028, -dirZ * arc * 0.05);
                         }
-                        oppFootwork.pelvisDip = -arc * 0.036;
+                        oppFootwork.pelvisDip = -arc * 0.018;
                     } else {
                         const r = THREE.MathUtils.lerp(oppLeap.startRadius, oppLeap.endRadius, ease);
                         const ang = oppLeap.startAngle + oppLeap.deltaAngle * ease;
@@ -4732,9 +4770,9 @@
                         opponent.root.position.z = THREE.MathUtils.clamp(oppLeap.orbitCenter.z + Math.cos(ang) * r, -2.52, 2.52);
                         const arc = Math.sin(t * Math.PI);
                         const sgn = oppLeap.kind === 'right' ? 1 : -1;
-                        oppFootwork.leftFootOffset.set(sgn * arc * 0.095, arc * 0.075, 0);
-                        oppFootwork.rightFootOffset.set(-sgn * arc * 0.065, arc * 0.042, 0);
-                        oppFootwork.pelvisDip = -arc * 0.042;
+                        oppFootwork.leftFootOffset.set(sgn * arc * 0.055, arc * 0.042, 0);
+                        oppFootwork.rightFootOffset.set(-sgn * arc * 0.036, arc * 0.024, 0);
+                        oppFootwork.pelvisDip = -arc * 0.020;
                         const desiredGYaw = Math.atan2(-(player.root.position.x - opponent.root.position.x), -(player.root.position.z - opponent.root.position.z));
                         opponent.root.rotation.y = dampAngle(opponent.root.rotation.y, desiredGYaw, 22.0, dt);
                     }
@@ -5237,9 +5275,23 @@
                                 newInjury = applyStructuralDamage(defInjuries, primaryHit.target, cfg, punchPower, velMult);
                             }
 
-                            // Body shots: Solar Plexus takes out a big chunk, Liver triggers randomized DoT (+ rising KD chance),
-                            // and all clean body shots slowly lower Max Stamina (eating out of the green Rested phase first!).
+                            // Distinguish truly CLEAN unblocked body shots vs glancing / partially blocked shots
+                            const wasPartiallyBlocked = contacts.some((c) => c.target.category === 'GUARD' || c.target.category === 'SHOULDER');
+                            const isCleanBodyShot = primaryHit.target.category === 'BODY'
+                                && !wasPartiallyBlocked && cfg.heavy && punchPower >= 0.78
+                                && relClosingSpeed >= 3.2 && primaryHit.penetration >= 0.012;
+                            // True clean LIVER shot (vasovagal shutdown): deliberately rare — deep, dead-center, unblocked, high-velocity heavy strike
+                            const isCleanLiverShot = primaryHit.target.id === 'liver_ribs'
+                                && !wasPartiallyBlocked && cfg.heavy && punchPower >= 0.85
+                                && relClosingSpeed >= 4.6 && primaryHit.penetration >= 0.020;
+
+                            // Body shots:
+                            // - CLEAN Solar Plexus: big stamina chunk + rare instant 5–10s Exhaustion (45%: 5-6s, 35%: 6-8s, 20%: 8-10s)
+                            // - GLANCING Solar Plexus: much less stamina drain, NO instant exhaustion
+                            // - CLEAN Liver (rare): 100% Instant KO via Vasovagal Shutdown!
+                            // - GLANCING / non-clean / partially blocked Liver (common): triggers Liver DoT (max 7 ticks, delayed KD chance per tick)
                             let stmDrain = 0;
+                            let bodyCalloutOverride = null;
                             if (primaryHit.target.category === 'BODY') {
                                 const tBodyId = primaryHit.target.id;
                                 const baseDrain = BODY_STAMINA_DRAIN[tBodyId] ?? 5;
@@ -5247,28 +5299,85 @@
                                 const gutStg = getInjuryStage(defInjuries, 'body');
                                 const injStmMult = 1 + (ribStg === 2 ? 0.48 : ribStg === 1 ? 0.24 : 0) + (gutStg === 2 ? 0.32 : gutStg === 1 ? 0.16 : 0);
                                 const velFactor = THREE.MathUtils.clamp(velMult, 0.55, 1.55);
-                                stmDrain = Math.round(baseDrain * (cfg.heavy ? 1.12 : 0.85) * (0.60 + 0.40 * punchPower) * velFactor * injStmMult);
-                                defStamina.value = Math.max(0, defStamina.value - stmDrain);
-                                markExhaustedIfLow(defStamina);
+                                const rawDrain = baseDrain * (cfg.heavy ? 1.12 : 0.85) * (0.60 + 0.40 * punchPower) * velFactor * injStmMult;
 
                                 // Lower max stamina slowly (worse with accumulated body/rib injuries)
                                 const baseCapLoss = BODY_MAX_STAMINA_LOSS[tBodyId] ?? 0.6;
-                                const capLoss = baseCapLoss * (cfg.heavy ? 1.15 : 0.75) * (0.60 + 0.40 * punchPower) * velFactor * (1 + (ribStg + gutStg) * 0.14);
+                                const cleanCapMult = (tBodyId === 'solar_plexus' && !isCleanBodyShot) ? 0.40 : 1.0;
+                                const capLoss = baseCapLoss * cleanCapMult * (cfg.heavy ? 1.15 : 0.75) * (0.60 + 0.40 * punchPower) * velFactor * (1 + (ribStg + gutStg) * 0.14);
                                 defStamina.max = Math.max(MIN_MAX_STAMINA, defStamina.max - capLoss);
-                                defStamina.value = Math.min(defStamina.value, defStamina.max);
 
                                 if (tBodyId === 'liver_ribs') {
-                                    // Trigger or refresh randomized Liver DoT stamina drain (2.8–5.2s)
-                                    const dur = 2.8 + Math.random() * 2.4;
-                                    defStamina.liverDotTimer = Math.max(defStamina.liverDotTimer, dur);
-                                    if (defStamina.liverDotTickIn <= 0) {
-                                        defStamina.liverDotTickIn = 0.65 + Math.random() * 0.40;
+                                    if (isCleanLiverShot && matchState.getupProtectTimer <= 0) {
+                                        stmDrain = Math.round(rawDrain * 1.6);
+                                        defStamina.value = 0;
+                                        markExhaustedIfLow(defStamina);
+                                        bodyCalloutOverride = 'LIVER SHUTDOWN!';
+                                    } else {
+                                        // Partially blocked elbow/forearm graze deals reduced glancing HP & stamina impact
+                                        if (wasPartiallyBlocked) {
+                                            dmg = Math.max(1, Math.round(dmg * 0.45));
+                                        }
+                                        stmDrain = Math.round(rawDrain * (wasPartiallyBlocked ? 0.40 : 0.55));
+                                        defStamina.value = Math.min(defStamina.max, Math.max(0, defStamina.value - stmDrain));
+                                        markExhaustedIfLow(defStamina);
+                                        // Glancing / non-clean / partially blocked liver hit -> Liver DoT (skewed lower: 1–7 ticks, avg ~2.5)
+                                        const tRoll = Math.random();
+                                        const newTicks = tRoll < 0.30 ? 1
+                                            : tRoll < 0.58 ? 2
+                                            : tRoll < 0.78 ? 3
+                                            : tRoll < 0.89 ? 4
+                                            : tRoll < 0.95 ? 5
+                                            : tRoll < 0.98 ? 6
+                                            : 7;
+                                        if (defStamina.liverDotRemaining <= 0) {
+                                            defStamina.liverDotTicks = 0;
+                                            defStamina.liverDotTickIn = 0.65 + Math.random() * 0.40;
+                                            defStamina.liverDotRemaining = newTicks;
+                                        } else {
+                                            const maxAdd = Math.max(0, 7 - defStamina.liverDotTicks);
+                                            defStamina.liverDotRemaining = Math.min(maxAdd, Math.max(defStamina.liverDotRemaining, newTicks));
+                                        }
+                                        defStamina.liverDotTimer = Math.max(0, defStamina.liverDotRemaining * 0.85);
+                                        defStamina.liverDotPower = Math.max(defStamina.liverDotPower, velFactor * (0.55 + 0.25 * punchPower));
+                                        defStamina.regenDelay = Math.max(defStamina.regenDelay, 0.70);
+                                        bodyCalloutOverride = wasPartiallyBlocked ? 'PARTIAL LIVER • DOT' : 'GLANCING LIVER • DOT';
                                     }
-                                    defStamina.liverDotPower = Math.max(defStamina.liverDotPower, velFactor * (0.7 + 0.3 * punchPower));
-                                    defStamina.regenDelay = Math.max(defStamina.regenDelay, 0.95);
                                 } else if (tBodyId === 'solar_plexus') {
-                                    defStamina.regenDelay = Math.max(defStamina.regenDelay, 1.20);
+                                    if (isCleanBodyShot) {
+                                        stmDrain = Math.round(rawDrain);
+                                        defStamina.value = Math.min(defStamina.max, Math.max(0, defStamina.value - stmDrain));
+                                        defStamina.regenDelay = Math.max(defStamina.regenDelay, 1.35);
+                                        // Rare instant exhaustion (5–10s weighted: 45% 5–6s, 35% 6–8s, 20% 8–10s)
+                                        const solarExhChance = Math.min(
+                                            0.34,
+                                            0.18 + Math.max(0, relClosingSpeed - 4.5) * 0.025 + (ribStg + gutStg) * 0.04
+                                        );
+                                        if (Math.random() < solarExhChance) {
+                                            const rollDur = Math.random();
+                                            const exhDur = rollDur < 0.45
+                                                ? 5.0 + Math.random() * 1.0
+                                                : rollDur < 0.80
+                                                    ? 6.0 + Math.random() * 2.0
+                                                    : 8.0 + Math.random() * 2.0;
+                                            defStamina.exhaustedTimer = Math.max(defStamina.exhaustedTimer, exhDur);
+                                            bodyCalloutOverride = `WINDED! ${exhDur.toFixed(1)}s EXH`;
+                                        } else {
+                                            markExhaustedIfLow(defStamina);
+                                            bodyCalloutOverride = 'CLEAN SOLAR PLEXUS';
+                                        }
+                                    } else {
+                                        // Glancing / partial solar plexus: noticeably less drain, NO instant exhaustion
+                                        stmDrain = Math.round(rawDrain * 0.42);
+                                        defStamina.value = Math.min(defStamina.max, Math.max(0, defStamina.value - stmDrain));
+                                        markExhaustedIfLow(defStamina);
+                                        defStamina.regenDelay = Math.max(defStamina.regenDelay, 0.65);
+                                        bodyCalloutOverride = 'GLANCING SOLAR';
+                                    }
                                 } else {
+                                    stmDrain = Math.round(rawDrain);
+                                    defStamina.value = Math.min(defStamina.max, Math.max(0, defStamina.value - stmDrain));
+                                    markExhaustedIfLow(defStamina);
                                     defStamina.regenDelay = Math.max(defStamina.regenDelay, 0.55);
                                 }
                             }
@@ -5317,14 +5426,20 @@
                             if (defExhausted) setupBonus += 0.08;
                             else if (defLowStm && defStamina.value < 50) setupBonus += 0.03;
 
-                            const eligibleSpecial = !matchState.ko && !knockdown.active && matchState.getupProtectTimer <= 0
+                            // Guaranteed Vasovagal Shutdown Instant KO on a rare, dead-center, unblocked, high-velocity clean liver shot!
+                            if (!matchState.ko && !knockdown.active && matchState.getupProtectTimer <= 0 && isCleanLiverShot) {
+                                isFlashKO = true;
+                                koReason = `Vasovagal Shutdown! Clean ${cfg.label} to the Liver (${velRounded.toFixed(1)} m/s)`;
+                            }
+
+                            const eligibleSpecial = !matchState.ko && !knockdown.active && !isFlashKO && matchState.getupProtectTimer <= 0
                                 && isClean && cfg.heavy && punchPower >= 0.80 && relClosingSpeed >= 3.2
-                                && (tId === 'chin' || tId === 'liver_ribs' || (tId === 'cranium' && headInj >= 1));
+                                && (tId === 'chin' || (tId === 'cranium' && headInj >= 1));
 
                             if (eligibleSpecial) {
                                 const lowHpFactor = THREE.MathUtils.clamp((0.65 - defHpRatio) / 0.65, 0, 1);
                                 const exhFactor = defExhausted ? 1.38 : 1.0;
-                                // 1. Ultra-rare Instant KO (0.1% base; rises modestly when hurt/injured/exhausted/low HP, capped at 16%)
+                                // 1. Ultra-rare Instant KO (head/chin base 0.1%; rises modestly when hurt/injured/exhausted/low HP, capped at 16%)
                                 const koChance = Math.min(
                                     0.16,
                                     (0.001 + setupBonus * (0.08 + 0.22 * lowHpFactor) + lowHpFactor * lowHpFactor * 0.035 + (defKdCount === 1 ? 0.015 : defKdCount >= 2 ? 0.04 : 0) + (defExhausted ? 0.018 : 0)) * exhFactor
@@ -5368,7 +5483,7 @@
                             }
 
                             if (!matchState.ko && !knockdown.active) {
-                                const displayZone = isFlashKO ? 'KO!' : (isKnockdownShot ? 'KNOCKDOWN!' : (newInjury ? `${newInjury.label}!` : primaryHit.target.label));
+                                const displayZone = isFlashKO ? 'KO!' : (isKnockdownShot ? 'KNOCKDOWN!' : (newInjury ? `${newInjury.label}!` : (bodyCalloutOverride || primaryHit.target.label)));
                                 if (isAttackerPlayer) {
                                     if (isFlashKO) {
                                         dmg = Math.ceil(matchState.oppHp);
@@ -5523,38 +5638,44 @@
                 tickStaminaRegen(playerStamina, Boolean(punchState.active), footwork.active && !pDashPivot, pDashPivot, defenseState.shell > 0.35, defenseState.levelChange > 0.35, dt, playerInjuries);
                 tickStaminaRegen(oppStamina, Boolean(oppPunchState.active), oppFootwork.active && !oDashPivot, oDashPivot, oppDefenseState.shell > 0.35, oppDefenseState.levelChange > 0.35, dt, oppInjuries);
 
-                // Tick Liver DoT stamina chunks & rising delayed knockdown chance!
+                // Tick Liver DoT stamina chunks & rare delayed knockdown chance (strict max 7 ticks!)
                 function tickLiverDot(st, who, injuries) {
-                    if (matchState.ko || knockdown.active || st.liverDotTimer <= 0) return;
-                    st.liverDotTimer = Math.max(0, st.liverDotTimer - dt);
+                    if (matchState.ko || knockdown.active || st.liverDotRemaining <= 0) return;
+                    st.liverDotTimer = Math.max(0, st.liverDotRemaining * 0.85);
                     st.liverDotTickIn -= dt;
-                    if (st.liverDotTickIn <= 0 && st.liverDotTimer >= 0) {
+                    if (st.liverDotTickIn <= 0) {
+                        st.liverDotRemaining -= 1;
                         st.liverDotTicks += 1;
                         st.liverDotTickIn = 0.65 + Math.random() * 0.40;
+
+                        // Every tick bites cleanly (100% chance) — total tick count is skewed low instead!
                         const ribStg = getInjuryStage(injuries, 'ribs');
-                        const chunk = (3.5 + Math.random() * 5.0) * st.liverDotPower * (1 + ribStg * 0.22);
+                        const chunk = (2.0 + Math.random() * 2.8) * st.liverDotPower * (1 + ribStg * 0.16);
+                        const drainedAmt = Math.round(chunk);
                         st.value = Math.max(0, st.value - chunk);
                         markExhaustedIfLow(st);
-                        const capTrim = 0.45 + Math.random() * 0.45;
+                        const capTrim = 0.20 + Math.random() * 0.25;
                         st.max = Math.max(MIN_MAX_STAMINA, st.max - capTrim);
                         st.value = Math.min(st.value, st.max);
-                        st.regenDelay = Math.max(st.regenDelay, 0.55);
+                        st.regenDelay = Math.max(st.regenDelay, 0.45);
 
                         if (who === 'player') {
-                            flashVignette('rgba(168, 85, 247, 0.30)', 0.18);
+                            flashVignette('rgba(168, 85, 247, 0.22)', 0.14);
                         }
-                        audio.playImpact('BODY', 0.55);
-                        showHitCallout('LIVER SHOT', 'BODY', `LIVER DOT #${st.liverDotTicks}`, 0, who === 'player', Math.round(chunk), 0);
+                        audio.playImpact('BODY', 0.45);
+                        showHitCallout('LIVER SHOT', 'BODY', `LIVER DOT #${st.liverDotTicks}/7`, 0, who === 'player', drainedAmt, 0);
 
-                        // Small instant KD chance increasing slightly with each tick!
-                        const kdChance = Math.min(0.18, 0.025 + (st.liverDotTicks - 1) * 0.018 + (st.exhaustedTimer > 0 ? 0.02 : 0));
+                        // Reduced rare instant KD chance (0.6% tick 1, +0.55% per tick, +0.8% if exhausted, cap 6%)
+                        const kdChance = Math.min(0.06, 0.006 + (st.liverDotTicks - 1) * 0.0055 + (st.exhaustedTimer > 0 ? 0.008 : 0));
                         if (matchState.getupProtectTimer <= 0 && Math.random() < kdChance) {
                             triggerKnockdown(who, `Delayed Liver Shot! (Tick #${st.liverDotTicks})`);
                             return;
                         }
                     }
-                    if (st.liverDotTimer <= 0) {
+                    if (st.liverDotRemaining <= 0 || st.liverDotTicks >= 7) {
+                        st.liverDotTimer = 0;
                         st.liverDotTicks = 0;
+                        st.liverDotRemaining = 0;
                         st.liverDotPower = 1.0;
                     }
                 }
